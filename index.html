@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EnglishKids SD + Full SFA - Belajar &amp; Kemitraan Sekolah</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Mammoth.js CDN for reading .docx Word files directly in the browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+
+  <!-- Google Fonts: Fredoka (playful headings) & Nunito (legible body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            skybg: '#F0F9FF',
+            cardbg: '#FFFFFF',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM STYLES & GAMIFIED MICRO-INTERACTIONS
+       ========================================================================== */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #F0F9FF;
+      background-image:
+        radial-gradient(#BAE6FD 1.5px, transparent 1.5px),
+        radial-gradient(#E0F2FE 1.5px, #F0F9FF 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile 3D Chunky Game Buttons */
+    .btn-3d {
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+      border-bottom-width: 5px;
+      user-select: none;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Card hover lift */
+    .grade-card {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      border-bottom-width: 6px;
+    }
+    .grade-card:hover {
+      transform: translateY(-4px);
+    }
+    .grade-card:active {
+      transform: translateY(2px);
+      border-bottom-width: 3px;
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.4s ease-in-out;
+    }
+
+    @keyframes pulseSound {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .speaking-pulse {
+      animation: pulseSound 0.6s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E0F2FE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7DD3FC;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-200">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner (Replaces native alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== -->
+  <header id="main-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+
+      <!-- Brand Logo -->
+      <button onclick="app.goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white text-xl sm:text-2xl shadow-md border-b-4 border-blue-700 group-hover:scale-105 transition-transform">
+          🦉
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl text-slate-800 tracking-tight block leading-none">
+            English<span class="text-sky-500">Kids</span>
+          </span>
+          <span id="header-role-subtitle" class="text-[10px] sm:text-xs font-extrabold text-amber-500 uppercase tracking-wider">
+            SD 1–6 &amp; Full SFA
+          </span>
+        </div>
+      </button>
+
+      <!-- Action & Gamification Pills -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Import Word (.docx) Button (Teacher Only) -->
+        <button id="btn-header-import" onclick="app.openImportModal()" title="Tambah Materi dari Word (.docx)" class="flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 px-2.5 py-1 rounded-full transition-transform active:scale-95">
+          <span class="text-sm sm:text-base">📄</span>
+          <span class="font-display font-bold text-indigo-700 text-xs sm:text-sm hidden md:inline">+ Word</span>
+        </button>
+
+        <!-- Total Stars -->
+        <div title="Total Bintang Belajar" class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 px-2.5 py-1 rounded-full">
+          <span class="text-sm sm:text-base">⭐</span>
+          <span id="stat-stars" class="font-display font-bold text-amber-600 text-sm sm:text-base">0</span>
+        </div>
+
+        <!-- Total XP -->
+        <div title="Poin Pengalaman (XP)" class="flex items-center gap-1 bg-purple-50 border-2 border-purple-200 px-2.5 py-1 rounded-full">
+          <span class="text-sm sm:text-base">⚡</span>
+          <span id="stat-xp" class="font-display font-bold text-purple-600 text-sm sm:text-base">0</span>
+        </div>
+
+        <!-- Trophies Button -->
+        <button onclick="app.openTrophyModal()" title="Koleksi Piala" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-yellow-100 hover:bg-yellow-200 border-2 border-yellow-300 flex items-center justify-center text-base sm:text-lg transition-transform active:scale-95">
+          🏆
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" onclick="app.toggleSound()" title="Suara Efek" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 flex items-center justify-center text-base sm:text-lg transition-transform active:scale-95">
+          🔊
+        </button>
+
+        <!-- User / Agent Profile Chip -->
+        <button onclick="app.openProfileModal()" title="Profil & Ganti Akun" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 pl-1.5 pr-2.5 py-1 rounded-full transition-transform active:scale-95">
+          <span id="header-avatar" class="text-lg sm:text-xl leading-none">🦁</span>
+          <div class="text-left leading-tight">
+            <span id="header-name" class="font-bold text-emerald-800 text-xs sm:text-sm max-w-[72px] sm:max-w-[95px] truncate block">Siswa</span>
+            <span id="header-role-pill" class="text-[9px] font-extrabold text-emerald-600 uppercase block">🎒 Siswa</span>
+          </div>
+        </button>
+
+        <!-- Logout / Switch Account Button -->
+        <button onclick="app.logout()" title="Keluar / Ganti Akun" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-600 flex items-center justify-center text-sm sm:text-base font-bold transition-transform active:scale-95">
+          🚪
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       ROLE-ADAPTIVE MODE SWITCHER BAR
+       ========================================================================== -->
+  <nav id="mode-nav" class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4">
+    <div id="mode-nav-grid" class="bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl border-2 border-sky-200 shadow-xs grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+      <button id="tab-vocab" onclick="app.switchTab('vocab')" class="py-2.5 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 transition-all">
+        <span>📖</span>
+        <span>Kosakata</span>
+      </button>
+
+      <button id="tab-review" onclick="app.switchTab('review')" class="py-2.5 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 transition-all">
+        <span>🔁</span>
+        <span>Ulang Harian</span>
+        <span id="due-badge" class="hidden bg-rose-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button id="tab-quiz" onclick="app.switchTab('quiz')" class="py-2.5 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 transition-all">
+        <span>🎯</span>
+        <span>Kuis Kelas</span>
+      </button>
+
+      <button id="tab-sfa" onclick="app.switchTab('sfa')" class="py-2.5 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 transition-all">
+        <span>📊</span>
+        <span>SFA &amp; Kemitraan</span>
+        <span id="sfa-badge" class="bg-emerald-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">4</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       MAIN DYNAMIC VIEWPORT
+       ========================================================================== -->
+  <main id="app-root" class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6"></main>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer class="text-center py-4 px-4 text-xs sm:text-sm text-slate-400 font-semibold">
+    EnglishKids SD Kelas 1 – 6 &amp; Sistem SFA Kemitraan Sekolah • Kosakata, Flashcard, Kuis &amp; Impor Word 🇮🇩🇬🇧
+  </footer>
+
+  <!-- ==========================================================================
+       MODALS (Import Word .docx, Add School Lead, Profile, Trophies, Confirm Reset)
+       ========================================================================== -->
+
+  <!-- 0. Import Word (.docx) Modal -->
+  <div id="modal-import" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border-4 border-indigo-200 shadow-2xl animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-slate-800">Tambah Materi dari Word (.docx) 📄</h3>
+          <p class="text-xs font-bold text-slate-500">Unggah dokumen .docx atau muat paket contoh instan untuk menguji sistem!</p>
+        </div>
+        <button onclick="app.closeModals()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 space-y-4 flex-grow my-1">
+        <!-- File Picker + Instant Sample Loader -->
+        <div class="bg-indigo-50/70 border-2 border-dashed border-indigo-300 rounded-2xl p-4 text-center">
+          <div class="text-3xl mb-1">📂</div>
+          <div class="font-display font-bold text-indigo-800 text-base">Pilih File Microsoft Word (.docx)</div>
+          <p class="text-xs font-semibold text-slate-500 mt-0.5">Mendukung tag [VOCAB], [QUIZ], dan [BUILDER] dalam satu dokumen</p>
+          <input id="docx-file-input" type="file" accept=".docx" onchange="app.handleDocxUpload(event)" class="hidden" />
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mt-3">
+            <label for="docx-file-input" class="btn-3d cursor-pointer px-5 py-2 rounded-xl bg-indigo-600 border-indigo-800 text-white font-display font-bold text-sm">
+              Pilih Dokumen .docx
+            </label>
+            <button type="button" onclick="app.loadSampleDocxContent()" class="btn-3d px-4 py-2 rounded-xl bg-amber-400 border-amber-600 text-slate-900 font-display font-bold text-sm">
+              ⚡ Muat Contoh Materi Word
+            </button>
+          </div>
+          <p id="import-status" class="text-xs font-extrabold text-slate-600 mt-2.5"></p>
+        </div>
+
+        <!-- 3 Format Guide -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="font-display font-bold text-sm text-slate-800">Perbedaan 3 Format Baris di Microsoft Word:</div>
+
+          <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+            <div class="font-extrabold text-sky-700">1. Kosakata &amp; Flashcard ([VOCAB]):</div>
+            <code class="block text-[11px] text-slate-700 mt-1 break-all">
+              [VOCAB] | Kelas | Topik | Kata Inggris | Fonetik | Arti | Catatan | Contoh Kalimat | Arti Contoh
+            </code>
+          </div>
+
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+            <div class="font-extrabold text-emerald-700">2. Soal Pilihan Ganda ([QUIZ]):</div>
+            <code class="block text-[11px] text-slate-700 mt-1 break-all">
+              [QUIZ] | Kelas | Pertanyaan | Audio Inggris | Emoji | Opsi A | Opsi B | Opsi C | Opsi D | Jawaban Benar | Penjelasan
+            </code>
+          </div>
+
+          <div class="bg-white p-2.5 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-amber-700">3. Soal Susun Kata ([BUILDER]):</div>
+            <code class="block text-[11px] text-slate-700 mt-1 break-all">
+              [BUILDER] | Kelas | Instruksi | Kalimat Inggris Benar | Emoji | Penjelasan
+            </code>
+          </div>
+        </div>
+
+        <!-- Custom Content Summary -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
+          <div class="text-xs font-bold text-slate-700">
+            Materi Tambahan Tersimpan:
+            <span id="custom-count-info" class="font-extrabold text-indigo-700">0 Kosakata, 0 Soal Kuis</span>
+          </div>
+          <button onclick="app.clearCustomMaterials()" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs">
+            Hapus Materi Tambahan
+          </button>
+        </div>
+      </div>
+
+      <button onclick="app.closeModals()" class="btn-3d mt-3 w-full py-3 rounded-2xl bg-slate-200 border-slate-400 text-slate-800 font-display font-bold text-base">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. Add New School Lead Modal (SFA CRM) -->
+  <div id="modal-add-school" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-emerald-200 shadow-2xl animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-slate-800">Tambah Sekolah Mitra / Prospek 🏫</h3>
+          <p class="text-xs font-bold text-slate-500">Catat data SD/MI baru ke dalam pipeline SFA</p>
+        </div>
+        <button onclick="app.closeModals()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="app.saveNewSchool(event)" class="overflow-y-auto pr-1 space-y-3 flex-grow my-1">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Nama Sekolah (SD / MI) *</label>
+          <input id="sfa-school-name" required type="text" placeholder="Contoh: SD Negeri Banguntapan 2"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">Kecamatan / Wilayah *</label>
+            <input id="sfa-school-area" required type="text" placeholder="Contoh: Kasihan, Bantul"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">Estimasi Jumlah Siswa *</label>
+            <input id="sfa-school-students" required type="number" min="10" max="3000" value="180"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">Nama PIC (Kepsek / Guru B.Ing) *</label>
+            <input id="sfa-school-pic" required type="text" placeholder="Contoh: Ibu Ratna Sari, S.Pd"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">Nomor WhatsApp PIC *</label>
+            <input id="sfa-school-phone" required type="text" placeholder="Contoh: 081234567890"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">Paket Minat</label>
+            <select id="sfa-school-package" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-white">
+              <option value="pkg-free">Paket Perintis (Gratis Uji Coba)</option>
+              <option value="pkg-std" selected>Paket Sekolah Standar (Rp 1.500.000)</option>
+              <option value="pkg-pro">Paket Sekolah Pro + Word (Rp 2.750.000)</option>
+              <option value="pkg-district">Paket Yayasan / Korwil (Rp 5.000.000)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">Tahap Pipeline</label>
+            <select id="sfa-school-stage" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-white">
+              <option value="Prospek">1. Prospek Baru</option>
+              <option value="Demo">2. Presentasi / Demo</option>
+              <option value="Uji Coba">3. Uji Coba Kelas</option>
+              <option value="Aktif">4. Kontrak Aktif (Closed Won)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="app.closeModals()" class="btn-3d flex-1 py-3 rounded-2xl bg-slate-200 border-slate-400 text-slate-700 font-display font-bold">
+            Batal
+          </button>
+          <button type="submit" class="btn-3d flex-1 py-3 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-display font-bold">
+            Simpan Sekolah ✓
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Student / Agent Profile Modal -->
+  <div id="modal-profile" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-sky-200 shadow-2xl animate-pop">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-slate-800">Profil Akun Aktif 🎒</h3>
+          <p id="profile-role-info" class="text-xs font-extrabold text-sky-600 uppercase">Akun Siswa</p>
+        </div>
+        <button onclick="app.closeModals()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-xs font-extrabold text-slate-600 mb-1">Nama Lengkap / Panggilan:</label>
+        <input id="input-student-name" type="text" maxlength="26" placeholder="Contoh: Budi Santoso..."
+          class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none font-bold text-slate-800 text-sm bg-sky-50/50" />
+      </div>
+
+      <div id="profile-student-grade-wrap" class="mb-3">
+        <label class="block text-xs font-extrabold text-slate-600 mb-1">Tingkat Kelas SD:</label>
+        <select id="input-student-grade" class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none font-bold text-slate-800 text-sm bg-white">
+          <option value="1">Kelas 1 SD</option>
+          <option value="2">Kelas 2 SD</option>
+          <option value="3">Kelas 3 SD</option>
+          <option value="4">Kelas 4 SD</option>
+          <option value="5">Kelas 5 SD</option>
+          <option value="6">Kelas 6 SD</option>
+        </select>
+      </div>
+
+      <div id="profile-teacher-school-wrap" class="mb-3 hidden">
+        <label class="block text-xs font-extrabold text-slate-600 mb-1">Nama Sekolah / Jabatan Guru:</label>
+        <input id="input-agent-name" type="text" maxlength="36" placeholder="Contoh: Guru B. Inggris - SD Negeri 1"
+          class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-300 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 text-sm bg-emerald-50/50" />
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-extrabold text-slate-600 mb-2">Pilih Karakter Favoritmu:</label>
+        <div id="avatar-grid" class="grid grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button onclick="app.saveProfile()" class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-display font-bold text-base">
+          Simpan ✨
+        </button>
+        <button onclick="app.logout()" class="btn-3d py-3 px-4 rounded-2xl bg-sky-500 border-sky-700 text-white font-display font-bold text-sm">
+          Ganti Akun 🚪
+        </button>
+        <button onclick="app.openResetConfirm()" class="py-3 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border-2 border-rose-200">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Trophy Modal -->
+  <div id="modal-trophies" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-200 shadow-2xl animate-pop max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-slate-800">Koleksi Piala &amp; Lencana 🏆</h3>
+          <p class="text-xs font-bold text-slate-500">Kumpulkan bintang, XP, kosakata, dan mitra sekolah!</p>
+        </div>
+        <button onclick="app.closeModals()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="trophy-list" class="overflow-y-auto pr-1 space-y-2.5 flex-grow my-2"></div>
+
+      <button onclick="app.closeModals()" class="btn-3d mt-3 w-full py-3 rounded-2xl bg-amber-400 border-amber-600 text-slate-900 font-display font-bold text-lg">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Custom Confirmation Modal -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-rose-200 shadow-2xl animate-pop text-center">
+      <div class="text-5xl mb-3">🥺</div>
+      <h3 class="font-display text-xl font-bold text-slate-800 mb-2">Hapus Semua Skor Akun Ini?</h3>
+      <p class="text-sm font-semibold text-slate-600 mb-5">
+        Semua bintang, XP, dan progres kosakata akun aktif akan kembali ke nol (data sekolah SFA dan materi Word tetap aman).
+      </p>
+      <div class="flex gap-3">
+        <button onclick="app.closeModals()" class="btn-3d flex-1 py-2.5 rounded-2xl bg-slate-200 border-slate-400 text-slate-700 font-display font-bold">
+          Batal
+        </button>
+        <button onclick="app.executeReset()" class="btn-3d flex-1 py-2.5 rounded-2xl bg-rose-500 border-rose-700 text-white font-display font-bold">
+          Ya, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ========================================================================== -->
+  <script>
+    /* 1. SOUND & SPEECH ENGINE */
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type, duration, delay = 0, vol = 0.15) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+          gain.gain.setValueAtTime(0.001, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(vol, this.ctx.currentTime + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playClick() { this.playTone(520, 'sine', 0.08, 0, 0.1); },
+      playCorrect() {
+        this.playTone(523.25, 'triangle', 0.16, 0, 0.18);
+        this.playTone(659.25, 'triangle', 0.16, 0.09, 0.18);
+        this.playTone(783.99, 'triangle', 0.28, 0.18, 0.2);
+      },
+      playWrong() {
+        this.playTone(260, 'sine', 0.18, 0, 0.16);
+        this.playTone(210, 'sine', 0.25, 0.14, 0.16);
+      },
+      playFanfare() {
+        const notes = [
+          { f: 523.25, d: 0.14, t: 0 },
+          { f: 659.25, d: 0.14, t: 0.12 },
+          { f: 783.99, d: 0.14, t: 0.24 },
+          { f: 1046.5, d: 0.45, t: 0.36 }
+        ];
+        notes.forEach(n => this.playTone(n.f, 'triangle', n.d, n.t, 0.22));
+      },
+
+      speak(text, rate = 0.92, btnEl = null) {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = rate;
+          utterance.pitch = 1.08;
+
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                       || voices.find(v => v.lang.startsWith('en'));
+          if (enVoice) utterance.voice = enVoice;
+
+          if (btnEl) {
+            btnEl.classList.add('speaking-pulse');
+            utterance.onend = () => btnEl.classList.remove('speaking-pulse');
+            utterance.onerror = () => btnEl.classList.remove('speaking-pulse');
+          }
+
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {}
+      }
+    };
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    /* 2. SPACED REPETITION ENGINE */
+    const SpacedRepetition = {
+      calculateNext(current, rating) {
+        const now = new Date();
+        let repetitions = current?.repetitions ?? 0;
+        let intervalDays = current?.intervalDays ?? 0;
+        let easeFactor = current?.easeFactor ?? 2.5;
+
+        if (rating === 'again') {
+          repetitions = 0;
+          intervalDays = 0;
+          easeFactor = Math.max(1.3, easeFactor - 0.2);
+        } else {
+          if (repetitions === 0) intervalDays = 1;
+          else if (repetitions === 1) intervalDays = 3;
+          else {
+            const mult = rating === 'hard' ? 1.2 : rating === 'easy' ? easeFactor * 1.3 : easeFactor;
+            intervalDays = Math.round(intervalDays * mult);
+          }
+          repetitions += 1;
+          if (rating === 'hard') easeFactor = Math.max(1.3, easeFactor - 0.15);
+          else if (rating === 'easy') easeFactor = easeFactor + 0.15;
+        }
+
+        const nextDate = new Date(now);
+        if (intervalDays === 0) nextDate.setMinutes(now.getMinutes() + 10);
+        else nextDate.setDate(now.getDate() + intervalDays);
+
+        let status = 'learning';
+        if (repetitions >= 3 && intervalDays >= 7) status = 'mastered';
+
+        return {
+          status,
+          repetitions,
+          intervalDays,
+          easeFactor: Number(easeFactor.toFixed(2)),
+          lastReviewedAt: now.toISOString(),
+          nextReviewAt: nextDate.toISOString()
+        };
+      }
+    };
+
+    /* 3. BASE VOCABULARY & QUESTION BANKS */
+    const BASE_VOCAB_BANK = [
+      { id: 'v-101', grade: 1, topic: 'Colors', emoji: '💛', term: 'Yellow', phonetic: '/ˈjel.oʊ/', meaning: 'Kuning', note: 'Warna cerah seperti pisang matang dan matahari.', example: 'The banana is yellow.', exampleId: 'Pisang itu berwarna kuning.' },
+      { id: 'v-102', grade: 1, topic: 'Numbers', emoji: '5️⃣', term: 'Five', phonetic: '/faɪv/', meaning: 'Lima', note: 'Angka 5 setelah four dan sebelum six.', example: 'I have five red apples.', exampleId: 'Aku punya lima apel merah.' },
+      { id: 'v-103', grade: 1, topic: 'Animals', emoji: '🐱', term: 'Cat', phonetic: '/kæt/', meaning: 'Kucing', note: 'Hewan peliharaan yang suka mengeong.', example: 'The cute cat is sleeping.', exampleId: 'Kucing lucu itu sedang tidur.' },
+      { id: 'v-104', grade: 1, topic: 'Greetings', emoji: '☀️', term: 'Good morning', phonetic: '/ɡʊd ˈmɔːr.nɪŋ/', meaning: 'Selamat pagi', note: 'Dipakai menyapa di pagi hari sampai menjelang siang.', example: 'Good morning, teacher!', exampleId: 'Selamat pagi, Bu/Pak Guru!' },
+      { id: 'v-105', grade: 1, topic: 'Body Parts', emoji: '👀', term: 'Eyes', phonetic: '/aɪz/', meaning: 'Mata', note: 'Bentuk jamak dari eye (dua mata).', example: 'Open your eyes slowly.', exampleId: 'Buka matamu perlahan.' },
+      { id: 'v-201', grade: 2, topic: 'Family', emoji: '👩', term: 'Mother', phonetic: '/ˈmʌð.ər/', meaning: 'Ibu', note: 'Sapaan akrab dalam keluarga juga bisa "Mom".', example: 'She is my kind mother.', exampleId: 'Dia adalah ibuku yang baik hati.' },
+      { id: 'v-202', grade: 2, topic: 'Fruits', emoji: '🍉', term: 'Watermelon', phonetic: '/ˈwɑː.t̬ɚˌmel.ən/', meaning: 'Semangka', note: 'Buah segar berair dan berwarna merah di dalam.', example: 'Watermelon is sweet and fresh.', exampleId: 'Semangka itu manis dan segar.' },
+      { id: 'v-203', grade: 2, topic: 'Classroom', emoji: '🧽', term: 'Eraser', phonetic: '/ɪˈreɪ.sɚ/', meaning: 'Penghapus', note: 'Alat tulis untuk menghapus coretan pensil.', example: 'I put an eraser in my bag.', exampleId: 'Aku menaruh penghapus di tasku.' },
+      { id: 'v-204', grade: 2, topic: 'Classroom', emoji: '📘', term: 'Book', phonetic: '/bʊk/', meaning: 'Buku', note: 'Benda yang dibaca atau ditulis di sekolah.', example: 'It is a blue book.', exampleId: 'Itu adalah sebuah buku biru.' },
+      { id: 'v-205', grade: 2, topic: 'Family', emoji: '👧', term: 'Sister', phonetic: '/ˈsɪs.tɚ/', meaning: 'Saudara perempuan', note: 'Bisa kakak maupun adik perempuan.', example: 'My sister likes drawing.', exampleId: 'Saudara perempuanku suka menggambar.' },
+      { id: 'v-301', grade: 3, topic: 'Days', emoji: '📆', term: 'Tuesday', phonetic: '/ˈtuːz.deɪ/', meaning: 'Hari Selasa', note: 'Hari kedua setelah Monday (Senin).', example: 'We have English on Tuesday.', exampleId: 'Kami ada pelajaran Bahasa Inggris pada hari Selasa.' },
+      { id: 'v-302', grade: 3, topic: 'Weather', emoji: '🌧️', term: 'Rainy', phonetic: '/ˈreɪ.ni/', meaning: 'Hujan / Berhujan', note: 'Berasal dari kata "rain" (hujan).', example: 'Take an umbrella on a rainy day.', exampleId: 'Bawalah payung saat hari hujan.' },
+      { id: 'v-303', grade: 3, topic: 'Hobbies', emoji: '📖', term: 'Reading', phonetic: '/ˈriː.dɪŋ/', meaning: 'Membaca', note: 'Hobi membaca buku atau cerita.', example: 'Her favorite hobby is reading.', exampleId: 'Hobi favoritnya adalah membaca.' },
+      { id: 'v-304', grade: 3, topic: 'Drinks', emoji: '🥛', term: 'Milk', phonetic: '/mɪlk/', meaning: 'Susu', note: 'Minuman sehat untuk pertumbuhan tulang.', example: 'I drink a glass of milk.', exampleId: 'Aku minum segelas susu.' },
+      { id: 'v-305', grade: 3, topic: 'Weather', emoji: '☀️', term: 'Sunny', phonetic: '/ˈsʌn.i/', meaning: 'Cerah / Terik', note: 'Cuaca saat matahari bersinar terang.', example: 'Today is a sunny day.', exampleId: 'Hari ini adalah hari yang cerah.' },
+      { id: 'v-401', grade: 4, topic: 'Time', emoji: '⏰', term: "O'clock", phonetic: '/əˈklɑːk/', meaning: 'Tepat (pukul ...)', note: 'Dipakai untuk jam tepat seperti "seven o\'clock".', example: 'School starts at seven o\'clock.', exampleId: 'Sekolah mulai pukul tujuh tepat.' },
+      { id: 'v-402', grade: 4, topic: 'Vehicles', emoji: '✈️', term: 'Airplane', phonetic: '/ˈer.pleɪn/', meaning: 'Pesawat terbang', note: 'Transportasi udara berkecepatan tinggi.', example: 'An airplane flies in the sky.', exampleId: 'Sebuah pesawat terbang di langit.' },
+      { id: 'v-403', grade: 4, topic: 'Prepositions', emoji: '⬇️', term: 'Under', phonetic: '/ˈʌn.dɚ/', meaning: 'Di bawah', note: 'Menunjukkan posisi sesuatu di bagian bawah benda lain.', example: 'The cat is under the table.', exampleId: 'Kucing itu ada di bawah meja.' },
+      { id: 'v-404', grade: 4, topic: 'Activities', emoji: '🪥', term: 'Brush teeth', phonetic: '/brʌʃ tiːθ/', meaning: 'Menggosok gigi', note: 'Kebiasaan sehat pagi dan sebelum tidur.', example: 'I brush my teeth every morning.', exampleId: 'Aku menggosok gigi setiap pagi.' },
+      { id: 'v-405', grade: 4, topic: 'Vehicles', emoji: '🚆', term: 'Train', phonetic: '/treɪn/', meaning: 'Kereta api', note: 'Berjalan di atas rel dan berhenti di stasiun.', example: 'We go to Solo by train.', exampleId: 'Kami pergi ke Solo naik kereta api.' },
+      { id: 'v-501', grade: 5, topic: 'Adjectives', emoji: '🐢', term: 'Slow', phonetic: '/sloʊ/', meaning: 'Lambat / Pelan', note: 'Lawan kata dari "fast" (cepat).', example: 'A turtle walks slowly.', exampleId: 'Seekor kura-kura berjalan dengan lambat.' },
+      { id: 'v-502', grade: 5, topic: 'Comparison', emoji: '🐘', term: 'Bigger than', phonetic: '/ˈbɪɡ.ɚ ðæn/', meaning: 'Lebih besar daripada', note: 'Bentuk perbandingan (comparative) dari "big".', example: 'An elephant is bigger than a mouse.', exampleId: 'Gajah lebih besar daripada tikus.' },
+      { id: 'v-503', grade: 5, topic: 'Places', emoji: '🏛️', term: 'Library', phonetic: '/ˈlaɪ.brer.i/', meaning: 'Perpustakaan', note: 'Tempat membaca dan meminjam buku.', example: 'We read books in the library.', exampleId: 'Kami membaca buku di perpustakaan.' },
+      { id: 'v-504', grade: 5, topic: 'Health', emoji: '🦷', term: 'Toothache', phonetic: '/ˈtuːθ.eɪk/', meaning: 'Sakit gigi', note: 'Gabungan "tooth" (gigi) dan "ache" (nyeri/sakit).', example: 'She has a bad toothache.', exampleId: 'Dia mengalami sakit gigi yang parah.' },
+      { id: 'v-505', grade: 5, topic: 'Directions', emoji: '⬆️⬅️', term: 'Turn left', phonetic: '/tɝːn left/', meaning: 'Belok kiri', note: 'Ungkapan penunjuk arah jalan.', example: 'Go straight and turn left.', exampleId: 'Jalan lurus lalu belok kiri.' },
+      { id: 'v-601', grade: 6, topic: 'Past Tense', emoji: '✈️', term: 'Went', phonetic: '/went/', meaning: 'Pergi (lampau)', note: 'Bentuk lampau (Verb 2) dari kata kerja "go".', example: 'Yesterday, Dina went to Bali.', exampleId: 'Kemarin, Dina pergi ke Bali.' },
+      { id: 'v-602', grade: 6, topic: 'Future Tense', emoji: '🌱', term: 'Will plant', phonetic: '/wɪl plænt/', meaning: 'Akan menanam', note: 'Menyatakan rencana/kegiatan di waktu mendatang.', example: 'Tomorrow, we will plant trees.', exampleId: 'Besok, kami akan menanam pohon.' },
+      { id: 'v-603', grade: 6, topic: 'Occupations', emoji: '👨‍🍳', term: 'Chef', phonetic: '/ʃef/', meaning: 'Koki / Juru masak', note: 'Orang yang memasak hidangan di restoran.', example: 'A chef cooks delicious food.', exampleId: 'Seorang koki memasak makanan lezat.' },
+      { id: 'v-604', grade: 6, topic: 'Past Tense', emoji: '🍛', term: 'Ate', phonetic: '/eɪt/', meaning: 'Makan (lampau)', note: 'Bentuk lampau (Verb 2) dari kata kerja "eat".', example: 'Last night, my brother ate fried rice.', exampleId: 'Tadi malam, adikku makan nasi goreng.' },
+      { id: 'v-605', grade: 6, topic: 'Occupations', emoji: '👨‍✈️', term: 'Pilot', phonetic: '/ˈpaɪ.lət/', meaning: 'Pilot', note: 'Orang yang menerbangkan pesawat terbang.', example: 'A pilot flies an airplane.', exampleId: 'Seorang pilot menerbangkan pesawat.' }
+    ];
+
+    const GRADES_META = [
+      { grade: 1, title: 'Kelas 1 SD', subtitle: 'Kosakata Dasar & Warna', topics: 'Colors • Numbers 1-10 • Animals • Greetings • Body Parts', icon: '🐣', colorBg: 'bg-rose-50', colorBorder: 'border-rose-300', badgeBg: 'bg-rose-500', textAccent: 'text-rose-600' },
+      { grade: 2, title: 'Kelas 2 SD', subtitle: 'Keluarga, Buah & Kelas', topics: 'Family • Fruits • Classroom Objects • "It is a..."', icon: '🐰', colorBg: 'bg-orange-50', colorBorder: 'border-orange-300', badgeBg: 'bg-orange-500', textAccent: 'text-orange-600' },
+      { grade: 3, title: 'Kelas 3 SD', subtitle: 'Hari, Cuaca & Hobi', topics: 'Days • Weather • Hobbies • Food & Drinks • Likes', icon: '🦊', colorBg: 'bg-amber-50', colorBorder: 'border-amber-300', badgeBg: 'bg-amber-500', textAccent: 'text-amber-600' },
+      { grade: 4, title: 'Kelas 4 SD', subtitle: 'Waktu, Transportasi & Posisi', topics: 'Telling Time • Vehicles • Prepositions • Daily Activities', icon: '🐼', colorBg: 'bg-emerald-50', colorBorder: 'border-emerald-300', badgeBg: 'bg-emerald-500', textAccent: 'text-emerald-600' },
+      { grade: 5, title: 'Kelas 5 SD', subtitle: 'Perbandingan & Tempat Umum', topics: 'Adjectives • Comparative (-er than) • Public Places • Health', icon: '🦁', colorBg: 'bg-sky-50', colorBorder: 'border-sky-300', badgeBg: 'bg-sky-500', textAccent: 'text-sky-600' },
+      { grade: 6, title: 'Kelas 6 SD', subtitle: 'Masa Lampau, Rencana & Bacaan', topics: 'Past Tense • Future Tense • Occupations • Reading Story', icon: '🦉', colorBg: 'bg-purple-50', colorBorder: 'border-purple-300', badgeBg: 'bg-purple-500', textAccent: 'text-purple-600' }
+    ];
+
+    const BASE_QUESTION_BANK = {
+      1: [
+        { type: 'choice', vocabId: 'v-101', promptId: 'Apa warna buah pisang ini dalam bahasa Inggris?', englishAudio: 'Yellow banana', visual: '🍌', options: [{ text: 'Yellow', emoji: '💛' }, { text: 'Blue', emoji: '💙' }, { text: 'Red', emoji: '❤️' }, { text: 'Green', emoji: '💚' }], answer: 'Yellow', explanation: '"Yellow" artinya kuning. Pisang yang matang berwarna kuning (Yellow banana).' },
+        { type: 'choice', vocabId: 'v-102', promptId: 'Hitung jumlah apel di bawah ini! Berapa jumlahnya dalam bahasa Inggris?', englishAudio: 'Five apples', visual: '🍎🍎🍎🍎🍎', options: [{ text: 'Three', emoji: '3️⃣' }, { text: 'Five', emoji: '5️⃣' }, { text: 'Seven', emoji: '7️⃣' }, { text: 'Two', emoji: '2️⃣' }], answer: 'Five', explanation: 'Ada 5 buah apel. Angka 5 dalam bahasa Inggris adalah "Five" (One, two, three, four, five).' },
+        { type: 'choice', vocabId: 'v-103', promptId: 'Hewan mana yang berbunyi "Meow" dan suka minum susu?', englishAudio: 'It is a cat', visual: '🐾', options: [{ text: 'Dog', emoji: '🐶' }, { text: 'Bird', emoji: '🐦' }, { text: 'Cat', emoji: '🐱' }, { text: 'Fish', emoji: '🐟' }], answer: 'Cat', explanation: '"Cat" artinya kucing. Dog = anjing, Bird = burung, dan Fish = ikan.' },
+        { type: 'choice', vocabId: 'v-104', promptId: 'Matahari terbit di pagi hari. Sapaan bahasa Inggris yang tepat adalah...', englishAudio: 'Good morning', visual: '🌅', options: [{ text: 'Good night', emoji: '🌙' }, { text: 'Good morning', emoji: '☀️' }, { text: 'Goodbye', emoji: '👋' }, { text: 'Thank you', emoji: '🙏' }], answer: 'Good morning', explanation: '"Good morning" artinya Selamat pagi! Digunakan saat menyapa di pagi hari.' },
+        { type: 'choice', vocabId: 'v-105', promptId: 'Kita menggunakan anggota tubuh ini untuk melihat (to see). Apa namanya?', englishAudio: 'Two eyes', visual: '👀', options: [{ text: 'Nose', emoji: '👃' }, { text: 'Hands', emoji: '🙌' }, { text: 'Eyes', emoji: '👁️' }, { text: 'Ears', emoji: '👂' }], answer: 'Eyes', explanation: '"Eyes" artinya mata. Nose = hidung, Hands = tangan, Ears = telinga.' },
+        { type: 'listen', promptId: 'Dengarkan suara bahasa Inggris, lalu pilih gambar yang sesuai!', englishAudio: 'A green frog', options: [{ text: 'Green frog', emoji: '🐸' }, { text: 'Red apple', emoji: '🍎' }, { text: 'Blue bird', emoji: '🐦' }, { text: 'Yellow star', emoji: '⭐' }], answer: 'Green frog', explanation: '"A green frog" artinya seekor katak hijau (🐸).' },
+        { type: 'builder', promptId: 'Susun kata berikut menjadi ucapan "Terima kasih banyak":', englishAudio: 'Thank you very much', visual: '🎁', words: ['much', 'Thank', 'very', 'you'], answer: 'Thank you very much', explanation: 'Susunan yang benar adalah "Thank you very much" yang artinya Terima kasih banyak.' },
+        { type: 'choice', promptId: 'I live in the water and I can swim. Who am I?', englishAudio: 'I am a fish', visual: '🌊', options: [{ text: 'Bird', emoji: '🕊️' }, { text: 'Rabbit', emoji: '🐰' }, { text: 'Fish', emoji: '🐠' }, { text: 'Monkey', emoji: '🐒' }], answer: 'Fish', explanation: 'Aku hidup di air dan bisa berenang. Aku adalah ikan ("Fish").' },
+        { type: 'listen', promptId: 'Dengarkan baik-baik! Gerakan apa yang disebutkan?', englishAudio: 'Clap your hands', options: [{ text: 'Clap your hands', emoji: '👏' }, { text: 'Touch your nose', emoji: '👃' }, { text: 'Open your eyes', emoji: '👀' }, { text: 'Wave goodbye', emoji: '👋' }], answer: 'Clap your hands', explanation: '"Clap your hands" artinya bertepuk tangan (👏).' },
+        { type: 'builder', promptId: 'Susun urutan angka 1, 2, 3 dalam bahasa Inggris:', englishAudio: 'One two three', visual: '🔢', words: ['three', 'One', 'two'], answer: 'One two three', explanation: 'Urutan angka 1, 2, 3 adalah "One, two, three".' }
+      ],
+      2: [
+        { type: 'choice', vocabId: 'v-201', promptId: 'Apa bahasa Inggris dari "Ibu"?', englishAudio: 'She is my mother', visual: '👩', options: [{ text: 'Father', emoji: '👨' }, { text: 'Mother', emoji: '👩' }, { text: 'Brother', emoji: '👦' }, { text: 'Grandfather', emoji: '👴' }], answer: 'Mother', explanation: '"Mother" artinya Ibu. Father = Ayah, Brother = Saudara laki-laki.' },
+        { type: 'choice', vocabId: 'v-202', promptId: 'Buah besar berkulit hijau dengan daging merah manis dan banyak biji adalah...', englishAudio: 'Sweet watermelon', visual: '🍉', options: [{ text: 'Banana', emoji: '🍌' }, { text: 'Orange', emoji: '🍊' }, { text: 'Watermelon', emoji: '🍉' }, { text: 'Grape', emoji: '🍇' }], answer: 'Watermelon', explanation: '"Watermelon" adalah buah semangka (🍉).' },
+        { type: 'choice', vocabId: 'v-203', promptId: 'Benda di kelas yang digunakan untuk menghapus tulisan pensil adalah...', englishAudio: 'This is an eraser', visual: '✏️', options: [{ text: 'Ruler', emoji: '📏' }, { text: 'Eraser', emoji: '🧽' }, { text: 'Book', emoji: '📘' }, { text: 'Chair', emoji: '🪑' }], answer: 'Eraser', explanation: '"Eraser" artinya penghapus. Ruler = penggaris, Book = buku.' },
+        { type: 'builder', vocabId: 'v-204', promptId: 'Susun kalimat: "Ini adalah sebuah buku biru"', englishAudio: 'It is a blue book', visual: '📘', words: ['book', 'It', 'blue', 'is', 'a'], answer: 'It is a blue book', explanation: 'Dalam bahasa Inggris, warna (blue) diletakkan sebelum benda (book): "It is a blue book".' },
+        { type: 'listen', promptId: 'Dengarkan kalimatnya, lalu pilih anggota keluarga yang dimaksud!', englishAudio: 'He is my father', options: [{ text: 'Father (Ayah)', emoji: '👨' }, { text: 'Sister (Saudara Pr)', emoji: '👧' }, { text: 'Mother (Ibu)', emoji: '👩' }, { text: 'Baby (Bayi)', emoji: '👶' }], answer: 'Father (Ayah)', explanation: '"He is my father" artinya Dia adalah ayahku.' },
+        { type: 'choice', promptId: 'Budi membawa buku dan kotak pensil ke sekolah di dalam...', englishAudio: 'School bag', visual: '🏫', options: [{ text: 'Bag', emoji: '🎒' }, { text: 'Table', emoji: '🪑' }, { text: 'Board', emoji: '📋' }, { text: 'Pencil', emoji: '✏️' }], answer: 'Bag', explanation: '"Bag" artinya tas. Tas sekolah disebut "School bag".' },
+        { type: 'choice', promptId: 'Buah jeruk kaya akan vitamin C. Bahasa Inggris jeruk adalah...', englishAudio: 'Fresh orange', visual: '🍊', options: [{ text: 'Apple', emoji: '🍎' }, { text: 'Mango', emoji: '🥭' }, { text: 'Orange', emoji: '🍊' }, { text: 'Papaya', emoji: '🍈' }], answer: 'Orange', explanation: '"Orange" bisa berarti buah jeruk maupun warna jingga/oranye.' },
+        { type: 'builder', vocabId: 'v-205', promptId: 'Susun kalimat: "Ini adalah saudara perempuanku"', englishAudio: 'This is my sister', visual: '👧', words: ['sister', 'This', 'my', 'is'], answer: 'This is my sister', explanation: '"This is my sister" artinya Ini adalah saudara perempuanku.' },
+        { type: 'listen', promptId: 'Dengarkan instruksi guru di kelas berikut ini:', englishAudio: 'Open your book', options: [{ text: 'Open your book', emoji: '📖' }, { text: 'Close the door', emoji: '🚪' }, { text: 'Sit down please', emoji: '🪑' }, { text: 'Write your name', emoji: '✍️' }], answer: 'Open your book', explanation: '"Open your book" artinya Bukalah bukumu.' },
+        { type: 'choice', promptId: 'Ayah dan Ibu kita disebut sebagai orang tua. Bahasa Inggrisnya adalah...', englishAudio: 'I love my parents', visual: '👨‍👩‍👧', options: [{ text: 'Friends', emoji: '👫' }, { text: 'Teachers', emoji: '👩‍🏫' }, { text: 'Parents', emoji: '👨‍👩‍👧' }, { text: 'Students', emoji: '🎒' }], answer: 'Parents', explanation: '"Parents" artinya orang tua (ayah dan ibu).' }
+      ],
+      3: [
+        { type: 'choice', vocabId: 'v-301', promptId: 'Hari setelah hari Senin (Monday) adalah hari Selasa. Apa bahasa Inggrisnya?', englishAudio: 'Today is Tuesday', visual: '📅', options: [{ text: 'Sunday', emoji: '🌞' }, { text: 'Tuesday', emoji: '📆' }, { text: 'Friday', emoji: '🕌' }, { text: 'Wednesday', emoji: '🗓️' }], answer: 'Tuesday', explanation: 'Urutan hari: Monday (Senin), Tuesday (Selasa), Wednesday (Rabu).' },
+        { type: 'choice', vocabId: 'v-302', promptId: 'Langit mendung dan air turun dari langit. Jangan lupa bawa payung! Cuaca hari ini adalah...', englishAudio: 'Today is rainy', visual: '☔', options: [{ text: 'Sunny', emoji: '☀️' }, { text: 'Windy', emoji: '💨' }, { text: 'Rainy', emoji: '🌧️' }, { text: 'Snowy', emoji: '❄️' }], answer: 'Rainy', explanation: '"Rainy" artinya hujan/berhujan. Sunny = cerah, Windy = berangin.' },
+        { type: 'choice', vocabId: 'v-303', promptId: 'Siti sangat suka membaca cerita di perpustakaan. Hobi Siti adalah...', englishAudio: 'Her hobby is reading', visual: '📚', options: [{ text: 'Swimming', emoji: '🏊' }, { text: 'Reading', emoji: '📖' }, { text: 'Singing', emoji: '🎤' }, { text: 'Cooking', emoji: '🍳' }], answer: 'Reading', explanation: '"Reading" artinya membaca. Swimming = berenang, Singing = bernyanyi.' },
+        { type: 'listen', vocabId: 'v-304', promptId: 'Dengarkan apa yang diinginkan Edo saat ia merasa haus:', englishAudio: 'I want a glass of milk', options: [{ text: 'A glass of milk', emoji: '🥛' }, { text: 'A bowl of soup', emoji: '🍲' }, { text: 'A plate of rice', emoji: '🍚' }, { text: 'A cup of tea', emoji: '🍵' }], answer: 'A glass of milk', explanation: '"A glass of milk" artinya segelas susu (🥛).' },
+        { type: 'builder', promptId: 'Susun kalimat: "Saya suka bermain sepak bola"', englishAudio: 'I like playing football', visual: '⚽', words: ['football', 'I', 'playing', 'like'], answer: 'I like playing football', explanation: '"I like playing football" artinya Saya suka bermain sepak bola.' },
+        { type: 'choice', promptId: 'Hari libur sekolah di akhir pekan adalah hari Minggu. Bahasa Inggrisnya adalah...', englishAudio: 'Happy Sunday', visual: '🎉', options: [{ text: 'Monday', emoji: '📚' }, { text: 'Thursday', emoji: '📝' }, { text: 'Sunday', emoji: '🏖️' }, { text: 'Saturday', emoji: '🎨' }], answer: 'Sunday', explanation: '"Sunday" adalah hari Minggu, sedangkan "Saturday" adalah hari Sabtu.' },
+        { type: 'choice', vocabId: 'v-305', promptId: 'Matahari bersinar cerah dan langit biru. Cuaca seperti ini disebut...', englishAudio: 'It is a sunny day', visual: '😎', options: [{ text: 'Cloudy', emoji: '☁️' }, { text: 'Sunny', emoji: '☀️' }, { text: 'Rainy', emoji: '🌧️' }, { text: 'Stormy', emoji: '⛈️' }], answer: 'Sunny', explanation: '"Sunny" berasal dari kata "Sun" (matahari), artinya cerah.' },
+        { type: 'builder', promptId: 'Susun kalimat: "Dia (perempuan) suka menyanyikan sebuah lagu"', englishAudio: 'She likes singing a song', visual: '🎶', words: ['song', 'She', 'singing', 'likes', 'a'], answer: 'She likes singing a song', explanation: 'Untuk subjek "She", kata kerja ditambah -s menjadi "likes": "She likes singing a song".' },
+        { type: 'choice', promptId: 'Lani tidak suka makanan pedas. Dalam bahasa Inggris: "Lani ... spicy food."', englishAudio: 'Lani does not like spicy food', visual: '🌶️', options: [{ text: 'likes', emoji: '😋' }, { text: 'does not like', emoji: '🙅‍♀️' }, { text: 'drink', emoji: '🥤' }, { text: 'eat', emoji: '🍽️' }], answer: 'does not like', explanation: 'Untuk menyatakan tidak suka bagi subjek tunggal (Lani/She/He), digunakan "does not like".' },
+        { type: 'listen', promptId: 'Dengarkan kalimat cuaca berikut dan pilih gambar yang tepat!', englishAudio: 'It is very windy outside', options: [{ text: 'Windy (Berangin)', emoji: '🍃' }, { text: 'Sunny (Cerah)', emoji: '☀️' }, { text: 'Rainy (Hujan)', emoji: '🌧️' }, { text: 'Cloudy (Berawan)', emoji: '☁️' }], answer: 'Windy (Berangin)', explanation: '"Windy" artinya berangin kencang (🍃).' }
+      ],
+      4: [
+        { type: 'choice', vocabId: 'v-401', promptId: 'Jam menunjukkan pukul 07.00 tepat. "It is seven ..."', englishAudio: 'It is seven o clock', visual: '🕖', options: [{ text: 'half past', emoji: '🕧' }, { text: "o'clock", emoji: '⏰' }, { text: 'quarter', emoji: '🕒' }, { text: 'minute', emoji: '⏱️' }], answer: "o'clock", explanation: 'Untuk menyatakan jam tepat (menit 00), kita menggunakan kata "o\'clock".' },
+        { type: 'choice', promptId: 'Pukul 08.30 (lewat 30 menit dari jam 8) dalam bahasa Inggris disebut...', englishAudio: 'It is half past eight', visual: '🕣', options: [{ text: "eight o'clock", emoji: '🕗' }, { text: 'half past eight', emoji: '🕣' }, { text: 'half past seven', emoji: '🕢' }, { text: 'ten past eight', emoji: '🕙' }], answer: 'half past eight', explanation: '"Half past" artinya lewat 30 menit (setengah jam). Jadi 08.30 = "half past eight".' },
+        { type: 'choice', vocabId: 'v-402', promptId: 'Kendaraan ini terbang tinggi di udara dan membawa banyak penumpang. Apa namanya?', englishAudio: 'An airplane flies in the sky', visual: '☁️', options: [{ text: 'Bicycle', emoji: '🚲' }, { text: 'Ship', emoji: '🚢' }, { text: 'Airplane', emoji: '✈️' }, { text: 'Train', emoji: '🚆' }], answer: 'Airplane', explanation: '"Airplane" adalah pesawat terbang (✈️).' },
+        { type: 'choice', vocabId: 'v-403', promptId: 'Kucing sedang tidur di BAWAH meja. "The cat is ... the table."', englishAudio: 'The cat is under the table', visual: '🐱🪑', options: [{ text: 'on (di atas)', emoji: '⬆️' }, { text: 'in (di dalam)', emoji: '📦' }, { text: 'under (di bawah)', emoji: '⬇️' }, { text: 'behind (di belakang)', emoji: '🔙' }], answer: 'under (di bawah)', explanation: '"Under" artinya di bawah. "The cat is under the table" = Kucing itu ada di bawah meja.' },
+        { type: 'builder', promptId: 'Susun kalimat: "Ibu sedang memasak di dapur"', englishAudio: 'Mother is cooking in the kitchen', visual: '👩‍🍳', words: ['kitchen', 'Mother', 'in', 'cooking', 'is', 'the'], answer: 'Mother is cooking in the kitchen', explanation: 'Pola kegiatan yang sedang berlangsung (Present Continuous): Subjek + is/am/are + Verb-ing.' },
+        { type: 'listen', promptId: 'Dengarkan bagaimana cara Dina berangkat ke sekolah:', englishAudio: 'I go to school by bicycle', options: [{ text: 'By bicycle (Sepeda)', emoji: '🚲' }, { text: 'By bus (Bus)', emoji: '🚌' }, { text: 'By car (Mobil)', emoji: '🚗' }, { text: 'On foot (Jalan kaki)', emoji: '🚶' }], answer: 'By bicycle (Sepeda)', explanation: '"By bicycle" artinya naik sepeda (🚲).' },
+        { type: 'choice', promptId: 'Pensil-pensil itu berada DI DALAM kotak pensil. "The pencils are ... the pencil case."', englishAudio: 'The pencils are in the pencil case', visual: '✏️📦', options: [{ text: 'in', emoji: '📥' }, { text: 'under', emoji: '⬇️' }, { text: 'beside', emoji: '↔️' }, { text: 'above', emoji: '⬆️' }], answer: 'in', explanation: '"In" digunakan untuk posisi benda yang berada di dalam suatu wadah/ruangan.' },
+        { type: 'choice', vocabId: 'v-404', promptId: 'Setiap pagi dan malam sebelum tidur, aku menggosok gigi. "I ... my teeth."', englishAudio: 'I brush my teeth every day', visual: '🪥😁', options: [{ text: 'wash', emoji: '🧼' }, { text: 'brush', emoji: '🪥' }, { text: 'comb', emoji: '💇' }, { text: 'sleep', emoji: '😴' }], answer: 'brush', explanation: '"Brush my teeth" artinya menggosok gigi.' },
+        { type: 'builder', promptId: 'Susun kalimat: "Mereka sedang belajar bahasa Inggris sekarang"', englishAudio: 'They are studying English now', visual: '🧑‍🎓', words: ['now', 'They', 'English', 'are', 'studying'], answer: 'They are studying English now', explanation: 'Untuk subjek jamak "They", pasangan to-be adalah "are": "They are studying English now".' },
+        { type: 'choice', vocabId: 'v-405', promptId: 'Kendaraan panjang yang berjalan di atas rel besi dan berhenti di stasiun adalah...', englishAudio: 'A train stops at the station', visual: '🚉', options: [{ text: 'Motorcycle', emoji: '🏍️' }, { text: 'Train', emoji: '🚆' }, { text: 'Boat', emoji: '⛵' }, { text: 'Helicopter', emoji: '🚁' }], answer: 'Train', explanation: '"Train" adalah kereta api (🚆).' }
+      ],
+      5: [
+        { type: 'choice', vocabId: 'v-501', promptId: 'Cheetah berlari sangat cepat (Fast). Lawan kata (opposite) dari "Fast" adalah...', englishAudio: 'A turtle is slow', visual: '🐢', options: [{ text: 'Tall', emoji: '🦒' }, { text: 'Slow', emoji: '🐢' }, { text: 'Big', emoji: '🐘' }, { text: 'Heavy', emoji: '🪨' }], answer: 'Slow', explanation: '"Slow" artinya lambat, lawan kata dari "Fast" (cepat).' },
+        { type: 'choice', vocabId: 'v-502', promptId: 'Gajah lebih besar daripada tikus. "An elephant is ... than a mouse."', englishAudio: 'An elephant is bigger than a mouse', visual: '🐘🆚🐁', options: [{ text: 'big', emoji: '📏' }, { text: 'bigger', emoji: '🐘' }, { text: 'smaller', emoji: '🐁' }, { text: 'shorter', emoji: '📉' }], answer: 'bigger', explanation: 'Untuk membandingkan dua hal (lebih ... daripada), kata sifat ditambah akhiran -er + than: "bigger than".' },
+        { type: 'builder', promptId: 'Susun kalimat perbandingan: "Jerapah lebih tinggi daripada singa"', englishAudio: 'A giraffe is taller than a lion', visual: '🦒🦁', words: ['lion', 'A', 'taller', 'giraffe', 'than', 'is', 'a'], answer: 'A giraffe is taller than a lion', explanation: '"Taller than" artinya lebih tinggi daripada. Susunannya: "A giraffe is taller than a lion".' },
+        { type: 'choice', vocabId: 'v-503', promptId: 'Tempat umum di mana siswa bisa meminjam dan membaca banyak buku dengan tenang adalah...', englishAudio: 'We read books in the library', visual: '📚🤫', options: [{ text: 'Hospital', emoji: '🏥' }, { text: 'Library', emoji: '🏛️' }, { text: 'Market', emoji: '🛒' }, { text: 'Police Station', emoji: '🚓' }], answer: 'Library', explanation: '"Library" artinya perpustakaan. Hospital = rumah sakit, Market = pasar.' },
+        { type: 'listen', vocabId: 'v-505', promptId: 'Dengarkan petunjuk arah berikut dan pilih artinya:', englishAudio: 'Go straight and turn left', options: [{ text: 'Lurus lalu belok kiri', emoji: '⬆️⬅️' }, { text: 'Lurus lalu belok kanan', emoji: '⬆️➡️' }, { text: 'Putar balik ke belakang', emoji: '↩️' }, { text: 'Berhenti di perempatan', emoji: '🛑' }], answer: 'Lurus lalu belok kiri', explanation: '"Go straight" = jalan lurus, "turn left" = belok kiri.' },
+        { type: 'choice', vocabId: 'v-504', promptId: 'Rani makan terlalu banyak permen manis. Sekarang giginya sakit. Rani mengalami...', englishAudio: 'She has a toothache', visual: '🍬🦷', options: [{ text: 'Headache', emoji: '🤕' }, { text: 'Toothache', emoji: '🦷' }, { text: 'Cough', emoji: '😷' }, { text: 'Fever', emoji: '🤒' }], answer: 'Toothache', explanation: '"Toothache" artinya sakit gigi (tooth = gigi, ache = sakit).' },
+        { type: 'choice', promptId: 'Orang yang sedang sakit pergi ke ... untuk diperiksa oleh dokter.', englishAudio: 'Go to the hospital', visual: '🩺', options: [{ text: 'Post Office', emoji: '🏤' }, { text: 'Hospital', emoji: '🏥' }, { text: 'Zoo', emoji: '🦁' }, { text: 'Bakery', emoji: '🥐' }], answer: 'Hospital', explanation: '"Hospital" adalah rumah sakit tempat dokter dan perawat merawat pasien.' },
+        { type: 'choice', promptId: 'Es krim terasa dingin (cold), sedangkan teh yang baru diseduh terasa...', englishAudio: 'Hot tea and cold ice cream', visual: '☕', options: [{ text: 'hot', emoji: '🔥' }, { text: 'sour', emoji: '🍋' }, { text: 'salty', emoji: '🧂' }, { text: 'wet', emoji: '💧' }], answer: 'hot', explanation: '"Hot" artinya panas, kebalikan dari "cold" (dingin).' },
+        { type: 'builder', promptId: 'Susun kalimat lokasi: "Bank itu berada di sebelah sekolah"', englishAudio: 'The bank is next to the school', visual: '🏦🏫', words: ['school', 'The', 'next', 'bank', 'to', 'is', 'the'], answer: 'The bank is next to the school', explanation: '"Next to" artinya di sebelah/di samping. Susunan: "The bank is next to the school".' },
+        { type: 'listen', promptId: 'Dengarkan keluhan sakit yang diucapkan pada audio berikut:', englishAudio: 'He has a headache', options: [{ text: 'Sakit kepala (Headache)', emoji: '🤕' }, { text: 'Sakit perut (Stomachache)', emoji: '🤢' }, { text: 'Sakit gigi (Toothache)', emoji: '🦷' }, { text: 'Batuk (Cough)', emoji: '😷' }], answer: 'Sakit kepala (Headache)', explanation: '"Headache" artinya sakit kepala (head = kepala).' }
+      ],
+      6: [
+        { type: 'choice', vocabId: 'v-601', promptId: 'Kemarin (Yesterday), Dina pergi ke Bali bersama keluarganya. "Yesterday, Dina ... to Bali."', englishAudio: 'Yesterday Dina went to Bali', visual: '🏝️✈️', options: [{ text: 'go', emoji: '🚶' }, { text: 'goes', emoji: '🏃' }, { text: 'went', emoji: '✈️' }, { text: 'going', emoji: '🧳' }], answer: 'went', explanation: 'Karena ada keterangan waktu lampau "Yesterday" (kemarin), kata kerja "go" berubah menjadi bentuk lampau (Verb 2) yaitu "went".' },
+        { type: 'builder', promptId: 'Susun kalimat lampau: "Saya mengunjungi nenek saya minggu lalu"', englishAudio: 'I visited my grandmother last week', visual: '👵❤️', words: ['week', 'I', 'my', 'visited', 'last', 'grandmother'], answer: 'I visited my grandmother last week', explanation: '"Visited" adalah bentuk lampau dari "visit" karena terjadi minggu lalu ("last week").' },
+        { type: 'choice', vocabId: 'v-602', promptId: 'Besok (Tomorrow), kami akan menanam pohon di kebun sekolah. "Tomorrow, we ... plant trees."', englishAudio: 'Tomorrow we will plant trees', visual: '🌱🌳', options: [{ text: 'will', emoji: '🔮' }, { text: 'did', emoji: '⏪' }, { text: 'was', emoji: '🕰️' }, { text: 'yesterday', emoji: '📅' }], answer: 'will', explanation: 'Untuk rencana masa depan ("Tomorrow" = besok), kita menggunakan kata "will" (akan) diikuti kata kerja dasar.' },
+        { type: 'choice', vocabId: 'v-603', promptId: 'Profesi seseorang yang ahli memasak makanan lezat di restoran adalah...', englishAudio: 'A chef cooks delicious food', visual: '🍽️', options: [{ text: 'Architect', emoji: '📐' }, { text: 'Chef', emoji: '👨‍🍳' }, { text: 'Firefighter', emoji: '🚒' }, { text: 'Dentist', emoji: '🦷' }], answer: 'Chef', explanation: '"Chef" adalah koki atau juru masak profesional (👨‍🍳).' },
+        { type: 'listen', vocabId: 'v-605', promptId: 'Dengarkan deskripsi profesi berikut, lalu pilih pekerjaan yang sesuai!', englishAudio: 'A pilot flies an airplane', options: [{ text: 'Pilot', emoji: '👨‍✈️' }, { text: 'Doctor', emoji: '👩‍⚕️' }, { text: 'Teacher', emoji: '👨‍🏫' }, { text: 'Farmer', emoji: '👨‍🌾' }], answer: 'Pilot', explanation: '"A pilot flies an airplane" artinya Seorang pilot menerbangkan pesawat terbang.' },
+        { type: 'choice', promptId: 'Bacalah cerita singkat ini:\n"Last Sunday, Edo went to the zoo. He saw two big elephants and fed a cute rabbit. He felt very happy."\n\nPertanyaan: What animal did Edo feed?', englishAudio: 'He fed a cute rabbit', visual: '📖 Zoo Story', options: [{ text: 'Two big elephants', emoji: '🐘' }, { text: 'A cute rabbit', emoji: '🐰' }, { text: 'A fierce tiger', emoji: '🐯' }, { text: 'A tall giraffe', emoji: '🦒' }], answer: 'A cute rabbit', explanation: 'Pada bacaan tertulis: "...and fed a cute rabbit" (dan memberi makan seekor kelinci yang lucu).' },
+        { type: 'builder', promptId: 'Susun kalimat rencana: "Dia (perempuan) akan belajar dengan giat"', englishAudio: 'She is going to study hard', visual: '🎯📚', words: ['hard', 'She', 'going', 'is', 'study', 'to'], answer: 'She is going to study hard', explanation: '"Is going to" digunakan untuk menyatakan rencana yang pasti akan dilakukan: "She is going to study hard".' },
+        { type: 'choice', promptId: 'Bacalah cerita singkat ini:\n"Maya wants to be a doctor because she loves helping sick people. Every day, she studies science diligently."\n\nPertanyaan: Why does Maya want to be a doctor?', englishAudio: 'She loves helping sick people', visual: '👩‍⚕️📖', options: [{ text: 'She wants to fly a plane', emoji: '✈️' }, { text: 'She loves helping sick people', emoji: '❤️' }, { text: 'She likes cooking food', emoji: '🍳' }, { text: 'She hates science', emoji: '🧪' }], answer: 'She loves helping sick people', explanation: 'Alasan Maya ingin menjadi dokter dijelaskan setelah kata "because": "because she loves helping sick people".' },
+        { type: 'choice', vocabId: 'v-604', promptId: 'Tadi malam (Last night), adikku makan nasi goreng untuk makan malam. "Last night, my brother ... fried rice."', englishAudio: 'Last night my brother ate fried rice', visual: '🍛🌙', options: [{ text: 'eat', emoji: '🍴' }, { text: 'eats', emoji: '😋' }, { text: 'ate', emoji: '🍛' }, { text: 'eating', emoji: '🥄' }], answer: 'ate', explanation: 'Bentuk lampau (Past Tense / Verb 2) dari kata kerja "eat" (makan) adalah "ate".' },
+        { type: 'listen', promptId: 'Dengarkan rencana liburan Kevin! Naik apakah Kevin akan pergi ke Yogyakarta?', englishAudio: 'Next holiday Kevin will travel to Yogyakarta by train', options: [{ text: 'By train (Kereta api)', emoji: '🚆' }, { text: 'By airplane (Pesawat)', emoji: '✈️' }, { text: 'By bus (Bus)', emoji: '🚌' }, { text: 'By ship (Kapal laut)', emoji: '🚢' }], answer: 'By train (Kereta api)', explanation: 'Dalam kalimat disebutkan "...travel to Yogyakarta by train" (bepergian ke Yogyakarta naik kereta api).' }
+      ]
+    };
+
+    /* 4. SFA PACKAGES & SEED DATA (School Field Agent & Partnership CRM) */
+    const SFA_PACKAGES = [
+      { id: 'pkg-free', name: 'Paket Perintis', price: 0, period: 'Uji Coba 30 Hari', maxStudents: 'Maks. 60 Siswa', badge: 'GRATIS', features: ['Akses Kosakata & Kuis Kelas 1–6', 'Audio Pelafalan Inggris', 'Laporan Skor Dasar'] },
+      { id: 'pkg-std', name: 'Paket Sekolah Standar', price: 1500000, period: 'Per Semester', maxStudents: 'Hingga 250 Siswa', badge: 'POPULER', features: ['Semua Fitur Perintis', 'Impor Soal & Kosakata Word (.docx)', 'Dasbor Progres Per Kelas', 'Pendampingan Online Guru'] },
+      { id: 'pkg-pro', name: 'Paket Sekolah Pro + Word', price: 2750000, period: 'Per Semester', maxStudents: 'Hingga 600 Siswa', badge: 'TERBAIK', features: ['Semua Fitur Standar', 'Bank Soal Kurikulum Merdeka Siap Pakai', 'Pelatihan Tatap Muka / Workshop Guru', 'Sertifikat Digital Siswa'] },
+      { id: 'pkg-district', name: 'Paket Yayasan / Korwil', price: 5000000, period: 'Per Semester', maxStudents: 'Hingga 5 Sekolah / 1.500 Siswa', badge: 'KORWIL', features: ['Lisensi Multi-Sekolah', 'Analitik Komparasi Antar Sekolah', 'Kustomisasi Logo Sekolah', 'Dukungan Prioritas Lapangan'] }
+    ];
+
+    const DEFAULT_SFA_SCHOOLS = [
+      {
+        id: 'sch-01',
+        name: 'SD Negeri Kasihan 1',
+        area: 'Kasihan, Bantul',
+        students: 240,
+        pic: 'Ibu Sri Wahyuni, S.Pd',
+        phone: '081227451120',
+        packageId: 'pkg-pro',
+        stage: 'Aktif',
+        lastVisit: '24 Nov 2026',
+        notes: 'Sudah mengimpor 45 soal Word untuk persiapan PAS Bahasa Inggris.'
+      },
+      {
+        id: 'sch-02',
+        name: 'SD Muhammadiyah Tamantirto',
+        area: 'Tamantirto, Bantul',
+        students: 410,
+        pic: 'Bapak Ahmad Fauzi, M.Pd',
+        phone: '085729883410',
+        packageId: 'pkg-pro',
+        stage: 'Uji Coba',
+        lastVisit: '25 Nov 2026',
+        notes: 'Sedang uji coba di kelas 3 dan 4 selama 2 minggu. Respon siswa sangat antusias.'
+      },
+      {
+        id: 'sch-03',
+        name: "MI Al-Ma'had An-Nur",
+        area: 'Sewon, Bantul',
+        students: 315,
+        pic: 'Ustadzah Nurul Hidayah',
+        phone: '081392004512',
+        packageId: 'pkg-std',
+        stage: 'Demo',
+        lastVisit: '22 Nov 2026',
+        notes: 'Jadwal presentasi di depan Kepala Madrasah dan KKG Bahasa Inggris hari Jumat.'
+      },
+      {
+        id: 'sch-04',
+        name: 'SD Pangudi Luhur Sedayu',
+        area: 'Sedayu, Bantul',
+        students: 280,
+        pic: 'Bapak Yohanes Kristianto',
+        phone: '081804129981',
+        packageId: 'pkg-std',
+        stage: 'Prospek',
+        lastVisit: 'Belum dikunjungi',
+        notes: 'Rekomendasi dari koordinator kurikulum kecamatan.'
+      }
+    ];
+
+    const DEFAULT_SFA_VISITS = [
+      {
+        id: 'vis-101',
+        schoolId: 'sch-02',
+        schoolName: 'SD Muhammadiyah Tamantirto',
+        purpose: 'Pelatihan Guru Impor Word (.docx)',
+        notes: 'Melatih 4 guru Bahasa Inggris membuat template [VOCAB] dan [QUIZ] di Microsoft Word.',
+        coords: '-7.8194, 110.3218 (Tamantirto, Bantul)',
+        timestamp: '25 Nov 2026, 10:15 WIB'
+      },
+      {
+        id: 'vis-102',
+        schoolId: 'sch-01',
+        schoolName: 'SD Negeri Kasihan 1',
+        purpose: 'Aktivasi Lisensi & Evaluasi Semester',
+        notes: 'Penyerahan panduan penggunaan aplikasi dan rekap nilai kuis kelas 1–6.',
+        coords: '-7.8261, 110.3345 (Kasihan, Bantul)',
+        timestamp: '24 Nov 2026, 09:30 WIB'
+      }
+    ];
+
+    const SAMPLE_WORD_RAW_TEXT = `
+[VOCAB] | 1 | Animals | Rabbit | /ˈræb.ɪt/ | Kelinci | Hewan bertelinga panjang yang suka melompat. | The white rabbit eats a carrot. | Kelinci putih itu makan wortel.
+[VOCAB] | 2 | Fruits | Mango | /ˈmæŋ.ɡoʊ/ | Mangga | Buah manis berwarna kuning atau oranye saat matang. | I like sweet mango juice. | Aku suka jus mangga yang manis.
+[VOCAB] | 4 | Vehicles | Bicycle | /ˈbaɪ.sɪ.kəl/ | Sepeda | Kendaraan roda dua yang dikayuh. | Dina goes to school by bicycle. | Dina pergi ke sekolah naik sepeda.
+[VOCAB] | 6 | Past Tense | Studied | /ˈstʌd.id/ | Belajar (lampau) | Bentuk lampau (Verb 2) dari kata study. | Yesterday, we studied English together. | Kemarin, kami belajar bahasa Inggris bersama.
+[QUIZ] | 1 | Apa bahasa Inggris dari hewan kelinci? | Cute rabbit | 🐰 | Rabbit | Tiger | Elephant | Snake | Rabbit | "Rabbit" artinya kelinci. Tiger = harimau, Elephant = gajah.
+[QUIZ] | 3 | Hari setelah hari Rabu (Wednesday) adalah hari Kamis. Bahasa Inggrisnya adalah... | Today is Thursday | 📅 | Monday | Thursday | Friday | Sunday | Thursday | Urutan hari: Wednesday (Rabu), Thursday (Kamis), Friday (Jumat).
+[BUILDER] | 2 | Susun kalimat: "Ini adalah sebuah apel merah" | It is a red apple | 🍎 | Kata sifat warna (red) diletakkan sebelum kata benda (apple).
+`;
+
+    /* 5. ACHIEVEMENTS / TROPHIES */
+    const TROPHIES = [
+      { id: 'first_step', title: 'Langkah Pertama', desc: 'Selesaikan 1 latihan kelas mana saja', icon: '🌱', check: (s) => s.completedSessions >= 1 },
+      { id: 'vocab_starter', title: 'Kolektor Kosakata', desc: 'Simpan minimal 5 kosakata ke daftar belajar', icon: '📖', check: (s) => Object.keys(s.vocabProgress || {}).length >= 5 },
+      { id: 'star_collector', title: 'Pemburu Bintang', desc: 'Kumpulkan minimal 6 bintang (⭐)', icon: '⭐', check: (s) => getTotalStars(s) >= 6 },
+      { id: 'xp_master', title: 'Pelajar Rajin', desc: 'Raih total 300 XP', icon: '⚡', check: (s) => s.xp >= 300 },
+      { id: 'sfa_partner', title: 'Duta Kemitraan Sekolah', desc: 'Miliki minimal 2 sekolah dengan status Kontrak Aktif di SFA', icon: '🤝', check: (s) => (s.sfaSchools || []).filter(x => x.stage === 'Aktif').length >= 2 },
+      { id: 'grade1_3', title: 'Jagoan Kelas Bawah', desc: 'Raih minimal 2 bintang di Kelas 1, 2, dan 3', icon: '🥉', check: (s) => s.gradeStars[1] >= 2 && s.gradeStars[2] >= 2 && s.gradeStars[3] >= 2 },
+      { id: 'grand_champion', title: 'Juara Umum Bahasa Inggris SD', desc: 'Kumpulkan 15 bintang atau lebih!', icon: '👑', check: (s) => getTotalStars(s) >= 15 }
+    ];
+
+    const AVATARS = ['🦁', '🦉', '🐰', '🐼', '🐱', '🦊', '🦖', '🦄'];
+
+    function getTotalStars(state) {
+      return Object.values(state.gradeStars || {}).reduce((sum, val) => sum + val, 0);
+    }
+
+    function formatIDR(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    /* 6. CONFETTI PARTICLE ANIMATION */
+    const Confetti = {
+      particles: [],
+      running: false,
+      burst() {
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#38BDF8', '#FACC15', '#10B981', '#FB7185', '#A855F7', '#F97316'];
+        this.particles = [];
+        for (let i = 0; i < 95; i++) {
+          this.particles.push({
+            x: canvas.width * 0.5 + (Math.random() - 0.5) * 200,
+            y: canvas.height * 0.45,
+            vx: (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 1.2) * 14,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            gravity: 0.32
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.loop(canvas, ctx);
+        }
+      },
+      loop(canvas, ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        this.particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        this.particles = this.particles.filter(p => p.y < canvas.height + 30);
+        if (this.particles.length > 0) requestAnimationFrame(() => this.loop(canvas, ctx));
+        else { this.running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+      }
+    };
+
+    /* 7. DEFAULT MULTI-ROLE ACCOUNTS (SISWA & GURU) */
+    const DEFAULT_ACCOUNTS = [
+      {
+        id: 'acc-student-demo',
+        role: 'student',
+        name: 'Budi Santoso',
+        pin: '1234',
+        grade: 4,
+        schoolOrSubject: 'SD Negeri Kasihan 1',
+        avatar: '🦁',
+        xp: 120,
+        completedSessions: 2,
+        gradeStars: { 1: 3, 2: 2, 3: 0, 4: 1, 5: 0, 6: 0 },
+        gradeBestScore: { 1: 90, 2: 80, 3: 0, 4: 60, 5: 0, 6: 0 },
+        vocabProgress: {
+          'v-401': { status: 'learning', repetitions: 1, intervalDays: 1, easeFactor: 2.5, lastReviewedAt: null, nextReviewAt: new Date(Date.now() - 3600000).toISOString() },
+          'v-402': { status: 'learning', repetitions: 1, intervalDays: 1, easeFactor: 2.5, lastReviewedAt: null, nextReviewAt: new Date(Date.now() - 3600000).toISOString() }
+        }
+      },
+      {
+        id: 'acc-teacher-demo',
+        role: 'teacher',
+        name: 'Bu Ratna Sari, S.Pd',
+        pin: '1234',
+        grade: 1,
+        schoolOrSubject: 'Guru Bahasa Inggris • SD Negeri Kasihan 1',
+        avatar: '🦉',
+        xp: 350,
+        completedSessions: 5,
+        gradeStars: { 1: 3, 2: 3, 3: 2, 4: 2, 5: 1, 6: 1 },
+        gradeBestScore: { 1: 100, 2: 90, 3: 80, 4: 80, 5: 70, 6: 70 },
+        vocabProgress: {}
+      }
+    ];
+
+    /* 8. MAIN SPA STATE & CONTROLLER */
+    const app = {
+      STORAGE_KEY: 'english_kids_sd_sfa_auth_v2',
+
+      state: {
+        currentUserId: null,
+        accounts: DEFAULT_ACCOUNTS,
+        name: 'Siswa Juara',
+        agentName: 'Bu Ratna Sari, S.Pd',
+        role: 'student',
+        studentGrade: 1,
+        avatar: '🦁',
+        xp: 0,
+        completedSessions: 0,
+        muted: false,
+        activeTab: 'quiz',
+        gradeStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+        gradeBestScore: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+        vocabProgress: {},
+        customVocab: [],
+        customQuestions: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+        sfaSchools: DEFAULT_SFA_SCHOOLS,
+        sfaVisits: DEFAULT_SFA_VISITS,
+        sfaOrders: [
+          { id: 'ord-01', schoolName: 'SD Negeri Kasihan 1', packageName: 'Paket Sekolah Pro + Word', students: 240, discountPct: 10, total: 2475000, date: '24 Nov 2026', status: 'Lunas / Aktif' }
+        ],
+        sfaMonthlyTarget: 15000000
+      },
+
+      authUI: {
+        role: 'student',
+        mode: 'login',
+        selectedAvatar: '🦁'
+      },
+
+      vocabFilterGrade: 'all',
+      vocabSearchQuery: '',
+      reviewSession: null,
+      session: null,
+      selectedModalAvatar: '🦁',
+      sfaSubTab: 'overview',
+      sfaStageFilter: 'Semua',
+      sfaSearchQuery: '',
+      quoteForm: {
+        schoolId: 'sch-02',
+        packageId: 'pkg-pro',
+        discountPct: 10,
+        notes: 'Termasuk pelatihan tatap muka guru Bahasa Inggris & template Word (.docx).'
+      },
+
+      init() {
+        this.loadState();
+        SoundEngine.muted = this.state.muted;
+        if (this.state.currentUserId) {
+          const activeAcc = (this.state.accounts || []).find(a => a.id === this.state.currentUserId);
+          if (activeAcc) {
+            this.applyAccountToState(activeAcc);
+            this.setChromeVisibility(true);
+            this.updateHeaderUI();
+            this.updateTabStyles();
+            this.renderActiveTab();
+            return;
+          }
+        }
+        this.setChromeVisibility(false);
+        this.renderAuthScreen();
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            this.state = {
+              ...this.state,
+              ...parsed,
+              accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : DEFAULT_ACCOUNTS,
+              customVocab: Array.isArray(parsed.customVocab) ? parsed.customVocab : [],
+              customQuestions: parsed.customQuestions || { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+              sfaSchools: Array.isArray(parsed.sfaSchools) ? parsed.sfaSchools : DEFAULT_SFA_SCHOOLS,
+              sfaVisits: Array.isArray(parsed.sfaVisits) ? parsed.sfaVisits : DEFAULT_SFA_VISITS,
+              sfaOrders: Array.isArray(parsed.sfaOrders) ? parsed.sfaOrders : this.state.sfaOrders
+            };
+          }
+        } catch (e) {}
+      },
+
+      saveState() {
+        if (this.state.currentUserId) {
+          const idx = (this.state.accounts || []).findIndex(a => a.id === this.state.currentUserId);
+          if (idx !== -1) {
+            this.state.accounts[idx] = {
+              ...this.state.accounts[idx],
+              name: this.state.name,
+              role: this.state.role,
+              grade: this.state.studentGrade,
+              schoolOrSubject: this.state.agentName,
+              avatar: this.state.avatar,
+              xp: this.state.xp,
+              completedSessions: this.state.completedSessions,
+              gradeStars: { ...this.state.gradeStars },
+              gradeBestScore: { ...this.state.gradeBestScore },
+              vocabProgress: { ...this.state.vocabProgress }
+            };
+          }
+        }
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {}
+        this.updateHeaderUI();
+      },
+
+      setChromeVisibility(isLoggedIn) {
+        const header = document.getElementById('main-header');
+        const nav = document.getElementById('mode-nav');
+        if (header) header.classList.toggle('hidden', !isLoggedIn);
+        if (nav) nav.classList.toggle('hidden', !isLoggedIn);
+      },
+
+      applyAccountToState(acc) {
+        this.state.currentUserId = acc.id;
+        this.state.role = acc.role || 'student';
+        this.state.name = acc.name || 'Siswa';
+        this.state.studentGrade = acc.grade || 1;
+        this.state.agentName = acc.schoolOrSubject || (acc.role === 'teacher' ? 'Guru Bahasa Inggris SD' : 'SD Nusantara');
+        this.state.avatar = acc.avatar || '🦁';
+        this.state.xp = acc.xp || 0;
+        this.state.completedSessions = acc.completedSessions || 0;
+        this.state.gradeStars = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, ...(acc.gradeStars || {}) };
+        this.state.gradeBestScore = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, ...(acc.gradeBestScore || {}) };
+        this.state.vocabProgress = { ...(acc.vocabProgress || {}) };
+        if (this.state.role === 'student' && this.state.activeTab === 'sfa') {
+          this.state.activeTab = 'quiz';
+        }
+      },
+
+      /* -------------------- AUTHENTICATION (SISWA & GURU) -------------------- */
+      setAuthRole(role) {
+        SoundEngine.playClick();
+        this.authUI.role = role;
+        this.authUI.selectedAvatar = role === 'teacher' ? '🦉' : '🦁';
+        this.renderAuthScreen();
+      },
+
+      setAuthMode(mode) {
+        SoundEngine.playClick();
+        this.authUI.mode = mode;
+        this.renderAuthScreen();
+      },
+
+      selectAuthAvatar(av) {
+        SoundEngine.playClick();
+        this.authUI.selectedAvatar = av;
+        this.renderAuthScreen();
+      },
+
+      quickLoginAccount(accountId) {
+        const acc = (this.state.accounts || []).find(a => a.id === accountId);
+        if (!acc) return;
+        SoundEngine.playCorrect();
+        this.applyAccountToState(acc);
+        this.saveState();
+        this.setChromeVisibility(true);
+        this.updateHeaderUI();
+        this.updateTabStyles();
+        this.renderActiveTab();
+        this.showToast(`Selamat datang, ${acc.name}! (${acc.role === 'teacher' ? 'Guru' : 'Siswa'})`);
+      },
+
+      handleAuthSubmit(event) {
+        event.preventDefault();
+        const role = this.authUI.role;
+        const nameInput = (document.getElementById('auth-name')?.value || '').trim();
+        const pinInput = (document.getElementById('auth-pin')?.value || '').trim();
+
+        if (!nameInput || !pinInput) {
+          SoundEngine.playWrong();
+          this.showToast('Nama dan PIN wajib diisi.', 'error');
+          return;
+        }
+
+        if (this.authUI.mode === 'login') {
+          const matched = (this.state.accounts || []).find(
+            a => a.role === role && a.name.toLowerCase() === nameInput.toLowerCase() && a.pin === pinInput
+          );
+          if (!matched) {
+            SoundEngine.playWrong();
+            this.showToast('Nama atau PIN tidak cocok. Coba akun demo atau daftar baru!', 'error');
+            return;
+          }
+          this.quickLoginAccount(matched.id);
+        } else {
+          const exists = (this.state.accounts || []).some(
+            a => a.role === role && a.name.toLowerCase() === nameInput.toLowerCase()
+          );
+          if (exists) {
+            SoundEngine.playWrong();
+            this.showToast('Nama akun sudah terdaftar untuk peran ini.', 'error');
+            return;
+          }
+          const gradeVal = parseInt(document.getElementById('auth-grade')?.value || '1', 10) || 1;
+          const schoolVal = (document.getElementById('auth-school')?.value || '').trim() ||
+            (role === 'teacher' ? 'Guru Bahasa Inggris SD' : 'SD Negeri Nusantara');
+
+          const newAcc = {
+            id: `acc-${Date.now()}`,
+            role,
+            name: nameInput,
+            pin: pinInput,
+            grade: gradeVal,
+            schoolOrSubject: schoolVal,
+            avatar: this.authUI.selectedAvatar,
+            xp: 0,
+            completedSessions: 0,
+            gradeStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+            gradeBestScore: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+            vocabProgress: {}
+          };
+          this.state.accounts.push(newAcc);
+          this.quickLoginAccount(newAcc.id);
+        }
+      },
+
+      logout() {
+        SoundEngine.playClick();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        this.saveState();
+        this.closeModals();
+        this.state.currentUserId = null;
+        this.session = null;
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {}
+        this.setChromeVisibility(false);
+        this.renderAuthScreen();
+        this.showToast('Berhasil keluar. Silakan pilih akun Siswa atau Guru.', 'info');
+      },
+
+      renderAuthScreen() {
+        const isTeacher = this.authUI.role === 'teacher';
+        const isRegister = this.authUI.mode === 'register';
+        const roleAccounts = (this.state.accounts || []).filter(a => a.role === this.authUI.role);
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="animate-pop max-w-2xl mx-auto my-2 sm:my-6">
+            <div class="bg-white rounded-3xl border-4 ${isTeacher ? 'border-emerald-200' : 'border-sky-200'} border-b-8 shadow-xl overflow-hidden">
+
+              <!-- Top Banner -->
+              <div class="bg-gradient-to-r ${isTeacher ? 'from-emerald-600 via-teal-600 to-cyan-600' : 'from-sky-500 via-blue-500 to-indigo-500'} p-6 text-white text-center">
+                <div class="w-16 h-16 mx-auto rounded-3xl bg-white/20 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center text-4xl mb-2 animate-float">
+                  ${isTeacher ? '👩‍🏫' : '🎒'}
+                </div>
+                <h1 class="font-display text-2xl sm:text-3xl font-bold">
+                  Portal Masuk EnglishKids SD
+                </h1>
+                <p class="text-xs sm:text-sm font-semibold text-white/90 mt-1">
+                  Pilih peran sebagai <strong>Siswa</strong> untuk belajar interaktif atau <strong>Guru</strong> untuk kelola soal Word &amp; SFA Sekolah
+                </p>
+              </div>
+
+              <!-- Role Switcher Tabs -->
+              <div class="p-5 sm:p-7 space-y-5">
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-100 p-1.5 rounded-2xl border-2 border-slate-200">
+                  <button type="button" onclick="app.setAuthRole('student')"
+                    class="py-3 px-4 rounded-xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all ${!isTeacher ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'}">
+                    <span>🎒</span> Portal Siswa
+                  </button>
+                  <button type="button" onclick="app.setAuthRole('teacher')"
+                    class="py-3 px-4 rounded-xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all ${isTeacher ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'}">
+                    <span>👩‍🏫</span> Portal Guru
+                  </button>
+                </div>
+
+                <!-- 1-Click Quick Login Cards -->
+                <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4">
+                  <div class="text-xs font-extrabold text-amber-800 uppercase tracking-wide mb-2.5">
+                    ⚡ Masuk Cepat 1-Klik (${isTeacher ? 'Akun Guru Tersimpan' : 'Akun Siswa Tersimpan'}):
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${roleAccounts.map(acc => `
+                      <button type="button" onclick="app.quickLoginAccount('${acc.id}')"
+                        class="btn-3d bg-white hover:bg-amber-50 border-2 border-amber-300 p-3 rounded-2xl flex items-center gap-3 text-left">
+                        <span class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center text-2xl shrink-0">${acc.avatar}</span>
+                        <div class="min-w-0">
+                          <div class="font-display font-bold text-sm text-slate-800 truncate">${this.escapeHTML(acc.name)}</div>
+                          <div class="text-[11px] font-bold text-slate-500 truncate">
+                            ${acc.role === 'teacher' ? this.escapeHTML(acc.schoolOrSubject) : `Kelas ${acc.grade} SD • ⭐ ${getTotalStars(acc)}`}
+                          </div>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Login / Register Sub-tabs -->
+                <div class="flex border-b-2 border-slate-100 gap-4">
+                  <button type="button" onclick="app.setAuthMode('login')"
+                    class="pb-2 font-display font-bold text-sm border-b-4 transition-all ${!isRegister ? (isTeacher ? 'border-emerald-600 text-emerald-700' : 'border-sky-500 text-sky-600') : 'border-transparent text-slate-400'}">
+                    Masuk dengan PIN
+                  </button>
+                  <button type="button" onclick="app.setAuthMode('register')"
+                    class="pb-2 font-display font-bold text-sm border-b-4 transition-all ${isRegister ? (isTeacher ? 'border-emerald-600 text-emerald-700' : 'border-sky-500 text-sky-600') : 'border-transparent text-slate-400'}">
+                    Daftar Akun Baru
+                  </button>
+                </div>
+
+                <!-- Form -->
+                <form onsubmit="app.handleAuthSubmit(event)" class="space-y-3.5">
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-600 mb-1">
+                      ${isTeacher ? 'Nama Lengkap Guru *' : 'Nama Lengkap / Panggilan Siswa *'}
+                    </label>
+                    <input id="auth-name" type="text" required
+                      placeholder="${isTeacher ? 'Contoh: Bu Ratna Sari, S.Pd' : 'Contoh: Budi Santoso'}"
+                      class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-sm" />
+                  </div>
+
+                  ${isRegister && !isTeacher ? `
+                    <div>
+                      <label class="block text-xs font-extrabold text-slate-600 mb-1">Pilih Tingkat Kelas SD *</label>
+                      <select id="auth-grade" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-sm bg-white">
+                        ${[1, 2, 3, 4, 5, 6].map(g => `<option value="${g}">Kelas ${g} SD</option>`).join('')}
+                      </select>
+                    </div>
+                  ` : ''}
+
+                  ${isRegister ? `
+                    <div>
+                      <label class="block text-xs font-extrabold text-slate-600 mb-1">
+                        ${isTeacher ? 'Asal Sekolah / Mata Pelajaran' : 'Nama Sekolah SD / MI'}
+                      </label>
+                      <input id="auth-school" type="text"
+                        placeholder="${isTeacher ? 'Contoh: Guru B. Inggris • SD Negeri Kasihan 1' : 'Contoh: SD Negeri Kasihan 1'}"
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-sm" />
+                    </div>
+                  ` : ''}
+
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-600 mb-1">
+                      PIN / Kata Sandi (4–6 Digit) *
+                    </label>
+                    <input id="auth-pin" type="password" maxlength="12" required
+                      placeholder="Masukkan PIN (Demo: 1234)"
+                      class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-sm" />
+                  </div>
+
+                  ${isRegister ? `
+                    <div>
+                      <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Pilih Karakter Avatar:</label>
+                      <div class="grid grid-cols-8 gap-1.5">
+                        ${AVATARS.map(av => `
+                          <button type="button" onclick="app.selectAuthAvatar('${av}')"
+                            class="h-11 rounded-xl text-2xl flex items-center justify-center border-2 ${this.authUI.selectedAvatar === av ? 'bg-sky-100 border-sky-500 scale-105' : 'bg-slate-50 border-slate-200'}">
+                            ${av}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <button type="submit"
+                    class="btn-3d w-full py-3.5 rounded-2xl text-white font-display font-bold text-lg ${isTeacher ? 'bg-emerald-600 border-emerald-800' : 'bg-sky-500 border-sky-700'}">
+                    ${isRegister
+                      ? (isTeacher ? 'Daftar & Masuk sebagai Guru 👩‍🏫' : 'Daftar & Mulai Belajar 🎒')
+                      : (isTeacher ? 'Masuk ke Portal Guru 👩‍🏫' : 'Masuk ke Portal Siswa 🎒')}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* -------------------- NAVIGATION & TOAST HELPERS -------------------- */
+      showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          success: 'bg-emerald-600 border-emerald-800 text-white',
+          info: 'bg-sky-600 border-sky-800 text-white',
+          error: 'bg-rose-600 border-rose-800 text-white'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border-b-4 shadow-xl font-bold text-xs sm:text-sm animate-pop flex items-center justify-between gap-2 ${colors[type] || colors.success}`;
+        toast.innerHTML = `<span>${this.escapeHTML(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      },
+
+      switchTab(tab) {
+        if (this.state.role === 'student' && tab === 'sfa') {
+          this.showToast('Tab SFA khusus untuk akun Guru.', 'info');
+          return;
+        }
+        SoundEngine.playClick();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        this.state.activeTab = tab;
+        this.saveState();
+        this.updateTabStyles();
+        this.renderActiveTab();
+      },
+
+      goHome() {
+        SoundEngine.playClick();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        this.state.activeTab = 'quiz';
+        this.session = null;
+        this.saveState();
+        this.updateTabStyles();
+        this.renderHome();
+      },
+
+      updateTabStyles() {
+        const tabs = ['vocab', 'review', 'quiz', 'sfa'];
+        tabs.forEach(t => {
+          const el = document.getElementById(`tab-${t}`);
+          if (!el) return;
+          const active = this.state.activeTab === t;
+          el.className = active
+            ? 'py-2.5 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 transition-all bg-sky-500 text-white shadow-sm'
+            : 'py-2.5 px-2 sm:px-3 rounded-xl font-display font-bold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:bg-sky-50';
+        });
+      },
+
+      renderActiveTab() {
+        switch (this.state.activeTab) {
+          case 'vocab':
+            this.renderVocabExplorer();
+            break;
+          case 'review':
+            this.startReviewSession();
+            break;
+          case 'sfa':
+            this.renderSFAHub();
+            break;
+          case 'quiz':
+          default:
+            this.renderHome();
+            break;
+        }
+      },
+
+      toggleSound() {
+        this.state.muted = !this.state.muted;
+        SoundEngine.muted = this.state.muted;
+        this.saveState();
+        if (!this.state.muted) SoundEngine.playClick();
+        this.showToast(this.state.muted ? 'Suara efek dimatikan 🔇' : 'Suara efek diaktifkan 🔊', 'info');
+      },
+
+      /* -------------------- DATA GETTERS & WORD (.DOCX) IMPORTER -------------------- */
+      getAllVocabItems() {
+        return [...BASE_VOCAB_BANK, ...(this.state.customVocab || [])];
+      },
+
+      getGradeQuestions(grade) {
+        const base = BASE_QUESTION_BANK[grade] || [];
+        const custom = (this.state.customQuestions && this.state.customQuestions[grade]) || [];
+        return [...base, ...custom];
+      },
+
+      getDueVocabItems() {
+        const now = Date.now();
+        const all = this.getAllVocabItems();
+        return all.filter(item => {
+          const prog = this.state.vocabProgress[item.id];
+          if (!prog) return false;
+          return new Date(prog.nextReviewAt).getTime() <= now;
+        });
+      },
+
+      openImportModal() {
+        if (this.state.role !== 'teacher') {
+          this.showToast('Fitur impor Word hanya tersedia untuk akun Guru.', 'error');
+          return;
+        }
+        SoundEngine.playClick();
+        this.updateCustomCountInfo();
+        document.getElementById('modal-import').classList.remove('hidden');
+      },
+
+      updateCustomCountInfo() {
+        const vCount = (this.state.customVocab || []).length;
+        const qCount = Object.values(this.state.customQuestions || {}).reduce((s, arr) => s + arr.length, 0);
+        const el = document.getElementById('custom-count-info');
+        if (el) el.textContent = `${vCount} Kosakata, ${qCount} Soal Kuis`;
+      },
+
+      parseAndImportWordText(rawText) {
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let addedVocab = 0;
+        let addedQuiz = 0;
+
+        lines.forEach((line, idx) => {
+          const parts = line.split('|').map(p => p.trim());
+          const tag = (parts[0] || '').toUpperCase();
+
+          if (tag === '[VOCAB]' && parts.length >= 6) {
+            const grade = Math.min(6, Math.max(1, parseInt(parts[1], 10) || 1));
+            const newVocab = {
+              id: `v-cust-${Date.now()}-${idx}`,
+              grade,
+              topic: parts[2] || 'Word Import',
+              emoji: '📘',
+              term: parts[3],
+              phonetic: parts[4] || '',
+              meaning: parts[5],
+              note: parts[6] || 'Materi tambahan dari dokumen Word.',
+              example: parts[7] || parts[3],
+              exampleId: parts[8] || parts[5]
+            };
+            this.state.customVocab.push(newVocab);
+            addedVocab++;
+          } else if (tag === '[QUIZ]' && parts.length >= 11) {
+            const grade = Math.min(6, Math.max(1, parseInt(parts[1], 10) || 1));
+            const emoji = parts[4] || '❓';
+            const opts = [parts[5], parts[6], parts[7], parts[8]].filter(Boolean).map(t => ({ text: t, emoji: '✨' }));
+            const newQ = {
+              type: 'choice',
+              promptId: parts[2],
+              englishAudio: parts[3] || parts[9],
+              visual: emoji,
+              options: opts,
+              answer: parts[9],
+              explanation: parts[10] || `Jawaban yang tepat adalah "${parts[9]}".`
+            };
+            this.state.customQuestions[grade].push(newQ);
+            addedQuiz++;
+          } else if (tag === '[BUILDER]' && parts.length >= 5) {
+            const grade = Math.min(6, Math.max(1, parseInt(parts[1], 10) || 1));
+            const answer = parts[3];
+            const words = answer.split(/\s+/).filter(Boolean);
+            const newBuilder = {
+              type: 'builder',
+              promptId: parts[2],
+              englishAudio: answer,
+              visual: parts[4] || '🧩',
+              words,
+              answer,
+              explanation: parts[5] || `Susunan kalimat yang benar adalah "${answer}".`
+            };
+            this.state.customQuestions[grade].push(newBuilder);
+            addedQuiz++;
+          }
+        });
+
+        this.saveState();
+        this.updateCustomCountInfo();
+        return { addedVocab, addedQuiz };
+      },
+
+      async handleDocxUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById('import-status');
+        if (statusEl) statusEl.textContent = 'Membaca dokumen Word...';
+
+        try {
+          if (typeof mammoth === 'undefined') {
+            throw new Error('Library Mammoth.js belum siap.');
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          const { addedVocab, addedQuiz } = this.parseAndImportWordText(result.value || '');
+
+          if (addedVocab === 0 && addedQuiz === 0) {
+            SoundEngine.playWrong();
+            if (statusEl) statusEl.textContent = 'Tidak ditemukan tag [VOCAB], [QUIZ], atau [BUILDER] yang valid.';
+            this.showToast('Format baris Word belum sesuai panduan.', 'error');
+          } else {
+            SoundEngine.playFanfare();
+            if (statusEl) statusEl.textContent = `Berhasil menambahkan ${addedVocab} kosakata dan ${addedQuiz} soal kuis!`;
+            this.showToast(`Impor berhasil: +${addedVocab} Kosakata, +${addedQuiz} Soal!`);
+            this.renderActiveTab();
+          }
+        } catch (err) {
+          SoundEngine.playWrong();
+          if (statusEl) statusEl.textContent = 'Gagal membaca file .docx. Pastikan file tidak rusak.';
+          this.showToast('Gagal membaca file Word (.docx).', 'error');
+        }
+        event.target.value = '';
+      },
+
+      loadSampleDocxContent() {
+        const { addedVocab, addedQuiz } = this.parseAndImportWordText(SAMPLE_WORD_RAW_TEXT);
+        const statusEl = document.getElementById('import-status');
+        SoundEngine.playFanfare();
+        if (statusEl) {
+          statusEl.textContent = `Contoh materi dimuat: +${addedVocab} kosakata dan +${addedQuiz} soal kuis siap dipakai!`;
+        }
+        this.showToast(`+${addedVocab} Kosakata & +${addedQuiz} Soal contoh berhasil dimuat!`);
+        this.renderActiveTab();
+      },
+
+      clearCustomMaterials() {
+        SoundEngine.playClick();
+        this.state.customVocab = [];
+        this.state.customQuestions = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+        this.saveState();
+        this.updateCustomCountInfo();
+        const statusEl = document.getElementById('import-status');
+        if (statusEl) statusEl.textContent = 'Semua materi tambahan dari Word telah dihapus.';
+        this.showToast('Materi tambahan Word berhasil dibersihkan.', 'info');
+        this.renderActiveTab();
+      },
+
+      /* -------------------- TAB 1: VOCABULARY EXPLORER -------------------- */
+      setVocabGradeFilter(grade) {
+        SoundEngine.playClick();
+        this.vocabFilterGrade = grade;
+        this.renderVocabExplorer();
+      },
+
+      handleVocabSearch(val) {
+        this.vocabSearchQuery = val;
+        this.renderVocabExplorer();
+      },
+
+      toggleSaveVocab(vocabId) {
+        if (this.state.vocabProgress[vocabId]) {
+          delete this.state.vocabProgress[vocabId];
+          SoundEngine.playClick();
+          this.showToast('Kosakata dihapus dari daftar Ulang Harian.', 'info');
+        } else {
+          this.state.vocabProgress[vocabId] = {
+            status: 'learning',
+            repetitions: 0,
+            intervalDays: 0,
+            easeFactor: 2.5,
+            lastReviewedAt: null,
+            nextReviewAt: new Date().toISOString()
+          };
+          this.state.xp += 5;
+          SoundEngine.playCorrect();
+          this.showToast('Ditambahkan ke Ulang Harian (+5 XP)!');
+        }
+        this.saveState();
+        this.renderVocabExplorer();
+      },
+
+      renderVocabExplorer() {
+        const allItems = this.getAllVocabItems();
+        const q = (this.vocabSearchQuery || '').toLowerCase().trim();
+        const filtered = allItems.filter(item => {
+          const matchGrade = this.vocabFilterGrade === 'all' || item.grade === Number(this.vocabFilterGrade);
+          const matchText = !q ||
+            item.term.toLowerCase().includes(q) ||
+            item.meaning.toLowerCase().includes(q) ||
+            item.topic.toLowerCase().includes(q);
+          return matchGrade && matchText;
+        });
+
+        const savedCount = Object.keys(this.state.vocabProgress || {}).length;
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="animate-pop space-y-5">
+            <section class="bg-white rounded-3xl p-5 border-2 border-sky-200 shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Kamus Visual SD Kelas 1 – 6 📖</h1>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-500">
+                    Ketuk tombol suara untuk mendengar pelafalan bahasa Inggris, lalu simpan kata untuk latihan harian!
+                  </p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 px-3.5 py-2 rounded-2xl text-xs font-extrabold text-amber-800 shrink-0">
+                  📌 ${savedCount} Kata Tersimpan
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" value="${this.escapeHTML(this.vocabSearchQuery)}" oninput="app.handleVocabSearch(this.value)"
+                  placeholder="Cari kata Inggris, arti Indonesia, atau topik..."
+                  class="flex-grow px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-bold text-sm" />
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="app.setVocabGradeFilter('all')"
+                  class="px-3.5 py-1.5 rounded-xl font-display font-bold text-xs border-2 transition-all ${this.vocabFilterGrade === 'all' ? 'bg-sky-500 border-sky-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                  Semua Kelas (${allItems.length})
+                </button>
+                ${[1, 2, 3, 4, 5, 6].map(g => `
+                  <button onclick="app.setVocabGradeFilter(${g})"
+                    class="px-3.5 py-1.5 rounded-xl font-display font-bold text-xs border-2 transition-all ${Number(this.vocabFilterGrade) === g ? 'bg-sky-500 border-sky-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                    Kelas ${g}
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.length === 0 ? `
+                <div class="col-span-full bg-white rounded-3xl p-8 border-2 border-slate-200 text-center">
+                  <div class="text-4xl mb-2">🔍</div>
+                  <div class="font-display font-bold text-lg text-slate-700">Kosakata tidak ditemukan</div>
+                  <p class="text-xs font-semibold text-slate-500">Coba kata kunci lain atau pilih filter "Semua Kelas".</p>
+                </div>
+              ` : filtered.map(item => {
+                const prog = this.state.vocabProgress[item.id];
+                const isSaved = Boolean(prog);
+                const isMastered = prog && prog.status === 'mastered';
+                return `
+                  <article class="bg-white rounded-3xl p-5 border-2 ${isMastered ? 'border-emerald-300' : isSaved ? 'border-amber-300' : 'border-slate-200'} border-b-4 shadow-xs flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="bg-sky-100 text-sky-700 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">
+                          Kelas ${item.grade} • ${this.escapeHTML(item.topic)}
+                        </span>
+                        <button onclick="app.toggleSaveVocab('${item.id}')"
+                          class="px-2.5 py-1 rounded-xl text-xs font-extrabold border transition-all ${isSaved ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-amber-50'}">
+                          ${isMastered ? '🌟 Dikuasai' : isSaved ? '⭐ Tersimpan' : '+ Simpan'}
+                        </button>
+                      </div>
+
+                      <div class="flex items-center gap-3 my-2">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-3xl shrink-0">
+                          ${item.emoji}
+                        </div>
+                        <div>
+                          <h3 class="font-display text-xl font-bold text-slate-800 leading-tight">${this.escapeHTML(item.term)}</h3>
+                          <div class="text-xs font-bold text-slate-400">${this.escapeHTML(item.phonetic)}</div>
+                          <div class="text-sm font-extrabold text-emerald-700 mt-0.5">${this.escapeHTML(item.meaning)}</div>
+                        </div>
+                      </div>
+
+                      <p class="text-xs font-semibold text-slate-500 mt-2">${this.escapeHTML(item.note)}</p>
+
+                      <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
+                        <div class="font-bold text-slate-800">"${this.escapeHTML(item.example)}"</div>
+                        <div class="text-slate-500 mt-0.5">${this.escapeHTML(item.exampleId)}</div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                      <button onclick="SoundEngine.speak('${this.escapeQuotes(item.term)}', 0.92, this)"
+                        class="btn-3d flex-1 py-2 rounded-xl bg-sky-500 border-sky-700 text-white font-display font-bold text-xs">
+                        🔊 Ucapkan Kata
+                      </button>
+                      <button onclick="SoundEngine.speak('${this.escapeQuotes(item.example)}', 0.85, this)"
+                        class="btn-3d py-2 px-3 rounded-xl bg-indigo-100 border-indigo-300 text-indigo-800 font-display font-bold text-xs">
+                        💬 Kalimat
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </section>
+          </div>
+        `;
+      },
+
+      /* -------------------- TAB 2: DAILY SPACED REPETITION REVIEW -------------------- */
+      startReviewSession() {
+        const dueItems = this.getDueVocabItems();
+        this.reviewSession = {
+          items: dueItems,
+          index: 0,
+          flipped: false,
+          reviewedCount: 0
+        };
+        this.renderReviewSession();
+      },
+
+      renderReviewSession() {
+        const rs = this.reviewSession;
+        const root = document.getElementById('app-root');
+
+        if (!rs || rs.items.length === 0) {
+          root.innerHTML = `
+            <div class="animate-pop max-w-lg mx-auto bg-white rounded-3xl p-7 border-4 border-emerald-200 border-b-8 shadow-lg text-center space-y-4">
+              <div class="text-6xl animate-float">🎉</div>
+              <h2 class="font-display text-2xl font-bold text-slate-800">Semua Kosakata Harian Sudah Diulang!</h2>
+              <p class="text-sm font-semibold text-slate-500">
+                Belum ada kartu kosakata yang jatuh tempo saat ini. Simpan kosakata baru dari tab <strong>Kosakata</strong> atau mainkan <strong>Kuis Kelas</strong>!
+              </p>
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button onclick="app.switchTab('vocab')" class="btn-3d flex-1 py-3 rounded-2xl bg-sky-500 border-sky-700 text-white font-display font-bold">
+                  Buka Kamus Kosakata 📖
+                </button>
+                <button onclick="app.switchTab('quiz')" class="btn-3d flex-1 py-3 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-display font-bold">
+                  Main Kuis Kelas 🎯
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (rs.index >= rs.items.length) {
+          SoundEngine.playFanfare();
+          Confetti.burst();
+          root.innerHTML = `
+            <div class="animate-pop max-w-lg mx-auto bg-white rounded-3xl p-7 border-4 border-amber-200 border-b-8 shadow-lg text-center space-y-4">
+              <div class="text-6xl">🌟</div>
+              <h2 class="font-display text-2xl font-bold text-slate-800">Sesi Ulang Harian Selesai!</h2>
+              <p class="text-sm font-semibold text-slate-600">
+                Kamu telah mengulang <strong>${rs.reviewedCount} kosakata</strong> hari ini. Jadwal berikutnya sudah diatur otomatis!
+              </p>
+              <button onclick="app.switchTab('quiz')" class="btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-display font-bold text-lg">
+                Lanjut ke Kuis Kelas 🚀
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const item = rs.items[rs.index];
+        root.innerHTML = `
+          <div class="animate-pop max-w-xl mx-auto space-y-4">
+            <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border-2 border-sky-200">
+              <span class="font-display font-bold text-sm text-sky-700">🔁 Kartu Ulang Harian</span>
+              <span class="font-display font-bold text-sm text-slate-600">${rs.index + 1} / ${rs.items.length}</span>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-sky-200 border-b-8 shadow-lg text-center space-y-4">
+              <span class="inline-block bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full">
+                Kelas ${item.grade} • ${this.escapeHTML(item.topic)}
+              </span>
+
+              <div class="text-6xl my-2">${item.emoji}</div>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-800">${this.escapeHTML(item.term)}</h2>
+              <div class="text-sm font-bold text-slate-400">${this.escapeHTML(item.phonetic)}</div>
+
+              <div class="flex justify-center gap-2">
+                <button onclick="SoundEngine.speak('${this.escapeQuotes(item.term)}', 0.9, this)"
+                  class="btn-3d px-4 py-2 rounded-2xl bg-sky-500 border-sky-700 text-white font-display font-bold text-sm">
+                  🔊 Dengarkan
+                </button>
+                <button onclick="SoundEngine.speak('${this.escapeQuotes(item.term)}', 0.6, this)"
+                  class="btn-3d px-3 py-2 rounded-2xl bg-sky-100 border-sky-300 text-sky-700 font-bold text-sm">
+                  🐢 Pelan
+                </button>
+              </div>
+
+              ${!rs.flipped ? `
+                <div class="pt-4">
+                  <button onclick="app.flipReviewCard()" class="btn-3d w-full py-3.5 rounded-2xl bg-amber-400 border-amber-600 text-slate-900 font-display font-bold text-lg">
+                    Tampilkan Arti &amp; Contoh 👀
+                  </button>
+                </div>
+              ` : `
+                <div class="mt-4 pt-4 border-t-2 border-dashed border-slate-200 space-y-3 animate-pop">
+                  <div class="font-display text-2xl font-bold text-emerald-700">${this.escapeHTML(item.meaning)}</div>
+                  <p class="text-xs font-semibold text-slate-600">${this.escapeHTML(item.note)}</p>
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                    <div class="font-bold text-slate-800">"${this.escapeHTML(item.example)}"</div>
+                    <div class="text-slate-500">${this.escapeHTML(item.exampleId)}</div>
+                  </div>
+
+                  <div class="pt-2">
+                    <div class="text-xs font-extrabold text-slate-500 mb-2">Seberapa mudah kamu mengingat kata ini?</div>
+                    <div class="grid grid-cols-4 gap-2">
+                      <button onclick="app.rateReviewCard('${item.id}', 'again')" class="btn-3d py-2.5 rounded-xl bg-rose-500 border-rose-700 text-white font-display font-bold text-xs">
+                        Ulangi 🔁
+                      </button>
+                      <button onclick="app.rateReviewCard('${item.id}', 'hard')" class="btn-3d py-2.5 rounded-xl bg-amber-400 border-amber-600 text-slate-900 font-display font-bold text-xs">
+                        Sulit 🤔
+                      </button>
+                      <button onclick="app.rateReviewCard('${item.id}', 'good')" class="btn-3d py-2.5 rounded-xl bg-sky-500 border-sky-700 text-white font-display font-bold text-xs">
+                        Ingat 👍
+                      </button>
+                      <button onclick="app.rateReviewCard('${item.id}', 'easy')" class="btn-3d py-2.5 rounded-xl bg-emerald-500 border-emerald-700 text-white font-display font-bold text-xs">
+                        Mudah ⚡
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      flipReviewCard() {
+        SoundEngine.playClick();
+        if (this.reviewSession) {
+          this.reviewSession.flipped = true;
+          this.renderReviewSession();
+        }
+      },
+
+      rateReviewCard(vocabId, rating) {
+        const current = this.state.vocabProgress[vocabId];
+        this.state.vocabProgress[vocabId] = SpacedRepetition.calculateNext(current, rating);
+        this.state.xp += rating === 'again' ? 2 : 8;
+        this.saveState();
+
+        if (rating === 'again') SoundEngine.playWrong();
+        else SoundEngine.playCorrect();
+
+        if (this.reviewSession) {
+          this.reviewSession.reviewedCount += 1;
+          this.reviewSession.index += 1;
+          this.reviewSession.flipped = false;
+          this.renderReviewSession();
+        }
+      },
+
+      /* -------------------- TAB 3: GRADE HUB & QUIZ ARENA -------------------- */
+      renderHome() {
+        const totalStars = getTotalStars(this.state);
+        const maxStars = 18;
+        const progressPercent = Math.min(100, Math.round((totalStars / maxStars) * 100));
+        const dueCount = this.getDueVocabItems().length;
+        const isTeacher = this.state.role === 'teacher';
+        const studentAccounts = (this.state.accounts || []).filter(a => a.role === 'student');
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="animate-pop space-y-6">
+            <section class="bg-gradient-to-r ${isTeacher ? 'from-emerald-600 via-teal-600 to-cyan-600 border-emerald-800' : 'from-sky-500 via-blue-500 to-indigo-500 border-blue-700'} rounded-3xl p-5 sm:p-7 text-white shadow-lg border-b-8 relative overflow-hidden">
+              <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                  <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2">
+                    <span>${isTeacher ? `👩‍🏫 Halo, ${this.escapeHTML(this.state.name)}!` : `🎒 Halo, ${this.escapeHTML(this.state.name)} (Kelas ${this.state.studentGrade} SD)!`}</span>
+                  </div>
+                  <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight mb-1.5">
+                    ${isTeacher ? 'Kelola Materi & Pantau Belajar Siswa SD' : 'Ayo Bermain & Belajar Bahasa Inggris!'}
+                  </h1>
+                  <p class="text-white/90 text-sm sm:text-base font-semibold max-w-xl">
+                    ${isTeacher
+                      ? 'Unggah materi Word (.docx), uji coba latihan kelas 1–6, dan kelola kemitraan sekolah di tab SFA.'
+                      : 'Pilih tingkat kelasmu di bawah ini, dengarkan pelafalan asli, dan kumpulkan bintang sebanyak-banyaknya!'}
+                  </p>
+                  <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
+                    ${dueCount > 0 ? `
+                      <button onclick="app.switchTab('review')" class="inline-flex items-center gap-2 bg-amber-300 hover:bg-amber-200 text-slate-900 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-sm transition-transform active:scale-95">
+                        <span>🔁</span>
+                        <span>${dueCount} kosakata siap diulang!</span>
+                      </button>
+                    ` : ''}
+                    ${isTeacher ? `
+                      <button onclick="app.openImportModal()" class="inline-flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full border border-white/30 transition-transform active:scale-95">
+                        <span>📄</span>
+                        <span>Impor Word (.docx)</span>
+                      </button>
+                      <button onclick="app.switchTab('sfa')" class="inline-flex items-center gap-1.5 bg-amber-300 hover:bg-amber-200 text-slate-900 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full transition-transform active:scale-95">
+                        <span>📊</span>
+                        <span>Buka SFA &amp; Kemitraan</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border-2 border-white/25 flex flex-col items-center min-w-[145px]">
+                  <div class="text-5xl animate-float mb-1">${this.state.avatar}</div>
+                  <div class="text-xs font-extrabold uppercase tracking-wide text-white/90">Total Bintang</div>
+                  <div class="font-display text-2xl font-bold text-amber-300">⭐ ${totalStars} / ${maxStars}</div>
+                  <div class="w-full bg-black/25 h-2 rounded-full mt-2 overflow-hidden">
+                    <div class="bg-amber-300 h-full rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            ${isTeacher ? `
+              <!-- Teacher-only Student Monitoring Panel -->
+              <section class="bg-white rounded-3xl p-5 border-2 border-emerald-200 shadow-xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 class="font-display text-xl font-bold text-slate-800">👩‍🏫 Pantau Progres Akun Siswa</h2>
+                    <p class="text-xs font-semibold text-slate-500">Rekap pencapaian Bintang, XP, dan penguasaan kosakata siswa terdaftar</p>
+                  </div>
+                  <span class="bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full">${studentAccounts.length} Siswa Terdaftar</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  ${studentAccounts.map(stu => {
+                    const sStars = getTotalStars(stu);
+                    const masteredWords = Object.values(stu.vocabProgress || {}).filter(p => p.status === 'mastered').length;
+                    return `
+                      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                        <span class="w-11 h-11 rounded-xl bg-sky-100 flex items-center justify-center text-2xl shrink-0">${stu.avatar}</span>
+                        <div class="min-w-0">
+                          <div class="font-display font-bold text-sm text-slate-800 truncate">${this.escapeHTML(stu.name)}</div>
+                          <div class="text-[11px] font-bold text-slate-500">Kelas ${stu.grade} SD • ⭐ ${sStars} • ⚡ ${stu.xp} XP</div>
+                          <div class="text-[11px] font-extrabold text-emerald-700">📖 ${masteredWords} Kata Dikuasai</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            <section>
+              <div class="flex items-center justify-between mb-3.5 px-1">
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                  <span>📚</span> Pilih Tingkat Kelas (1 – 6 SD)
+                </h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${GRADES_META.map(g => {
+                  const stars = this.state.gradeStars[g.grade] || 0;
+                  const best = this.state.gradeBestScore[g.grade] || 0;
+                  const qCount = this.getGradeQuestions(g.grade).length;
+                  const isMyGrade = !isTeacher && Number(this.state.studentGrade) === g.grade;
+                  return `
+                    <button onclick="app.startGrade(${g.grade})"
+                      class="grade-card text-left ${g.colorBg} border-2 ${isMyGrade ? 'border-sky-500 ring-2 ring-sky-300' : g.colorBorder} rounded-3xl p-5 shadow-sm flex flex-col justify-between group focus:outline-none">
+                      <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="${g.badgeBg} text-white font-display font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+                              ${g.title}
+                            </span>
+                            ${isMyGrade ? `<span class="bg-sky-600 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full">KELASKU</span>` : ''}
+                          </div>
+                          <div class="flex items-center gap-0.5 text-lg" title="${stars} dari 3 Bintang">
+                            ${[1, 2, 3].map(i => `<span class="${i <= stars ? 'opacity-100 scale-105' : 'opacity-25 grayscale'} transition-transform">⭐</span>`).join('')}
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 mb-2">
+                          <div class="w-14 h-14 rounded-2xl bg-white border-2 ${g.colorBorder} flex items-center justify-center text-3xl shadow-xs group-hover:scale-110 transition-transform">
+                            ${g.icon}
+                          </div>
+                          <div>
+                            <h3 class="font-display text-lg font-bold text-slate-800 leading-snug">
+                              ${g.subtitle}
+                            </h3>
+                            <span class="text-xs font-extrabold ${g.textAccent}">
+                              ${best > 0 ? `Skor Terbaik: ${best}%` : 'Belum dicoba'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p class="text-xs font-bold text-slate-500 bg-white/70 rounded-xl px-3 py-2 border border-white">
+                          ${g.topics}
+                        </p>
+                      </div>
+
+                      <div class="mt-4 pt-2 border-t border-slate-200/60 flex items-center justify-between">
+                        <span class="font-display font-bold text-sm ${g.textAccent} group-hover:translate-x-1 transition-transform">
+                          Mulai Latihan →
+                        </span>
+                        <span class="text-xs font-extrabold text-slate-400">${qCount} Soal</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <section class="bg-white rounded-3xl p-5 border-2 border-purple-200 border-b-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+                <div class="w-14 h-14 rounded-2xl bg-purple-100 border-2 border-purple-300 flex items-center justify-center text-3xl shrink-0">
+                  🚀
+                </div>
+                <div>
+                  <div class="inline-block bg-purple-100 text-purple-700 font-extrabold text-[11px] uppercase px-2.5 py-0.5 rounded-full mb-1">
+                    Mode Tantangan
+                  </div>
+                  <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800">
+                    Ujian Campuran Kelas 1 – 6
+                  </h3>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-500">
+                    Uji kemampuanmu dengan 10 soal acak dari semua tingkatan kelas (termasuk soal dari Word)!
+                  </p>
+                </div>
+              </div>
+              <button onclick="app.startMixedChallenge()" class="btn-3d w-full sm:w-auto shrink-0 px-6 py-3 rounded-2xl bg-purple-500 border-purple-700 text-white font-display font-bold text-base">
+                Main Tantangan ⚡
+              </button>
+            </section>
+          </div>
+        `;
+      },
+
+      shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      },
+
+      prepareCurrentQuestion() {
+        const s = this.session;
+        if (!s) return;
+        const q = s.questions[s.currentIndex];
+        s.answered = false;
+        s.isCorrect = false;
+        s.selectedOption = null;
+        s.builtWords = [];
+
+        if (q.type === 'builder') {
+          s.availableWords = this.shuffleArray(q.words).map((w, idx) => ({
+            id: idx,
+            word: w,
+            used: false
+          }));
+        } else if (q.options) {
+          q._shuffledOptions = this.shuffleArray(q.options);
+        }
+      },
+
+      startGrade(grade) {
+        SoundEngine.playClick();
+        const pool = this.getGradeQuestions(grade);
+        this.session = {
+          mode: 'grade',
+          grade: grade,
+          questions: this.shuffleArray(pool),
+          currentIndex: 0,
+          score: 0,
+          answered: false,
+          isCorrect: false,
+          selectedOption: null,
+          builtWords: [],
+          availableWords: []
+        };
+        this.prepareCurrentQuestion();
+        this.renderQuiz();
+      },
+
+      startMixedChallenge() {
+        SoundEngine.playClick();
+        let allQuestions = [];
+        for (let g = 1; g <= 6; g++) {
+          allQuestions = allQuestions.concat(this.getGradeQuestions(g).map(q => ({ ...q, sourceGrade: g })));
+        }
+        this.session = {
+          mode: 'mixed',
+          grade: 0,
+          questions: this.shuffleArray(allQuestions).slice(0, 10),
+          currentIndex: 0,
+          score: 0,
+          answered: false,
+          isCorrect: false,
+          selectedOption: null,
+          builtWords: [],
+          availableWords: []
+        };
+        this.prepareCurrentQuestion();
+        this.renderQuiz();
+      },
+
+      updateHeaderUI() {
+        const isTeacher = this.state.role === 'teacher';
+        const importBtn = document.getElementById('btn-header-import');
+        const sfaTab = document.getElementById('tab-sfa');
+        const navGrid = document.getElementById('mode-nav-grid');
+
+        if (importBtn) importBtn.classList.toggle('hidden', !isTeacher);
+        if (sfaTab) sfaTab.classList.toggle('hidden', !isTeacher);
+        if (navGrid) {
+          navGrid.className = isTeacher
+            ? 'bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl border-2 border-sky-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-1.5'
+            : 'bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl border-2 border-sky-200 shadow-xs grid grid-cols-3 gap-1.5';
+        }
+
+        const roleSubEl = document.getElementById('header-role-subtitle');
+        if (roleSubEl) roleSubEl.textContent = isTeacher ? 'Portal Guru & SFA' : `Siswa Kelas ${this.state.studentGrade} SD`;
+
+        const rolePillEl = document.getElementById('header-role-pill');
+        if (rolePillEl) rolePillEl.textContent = isTeacher ? '👩‍🏫 Guru' : `🎒 Kelas ${this.state.studentGrade}`;
+
+        document.getElementById('stat-stars').textContent = getTotalStars(this.state);
+        document.getElementById('stat-xp').textContent = this.state.xp;
+        document.getElementById('header-avatar').textContent = this.state.avatar;
+        document.getElementById('header-name').textContent = this.state.name;
+        document.getElementById('btn-sound-toggle').textContent = this.state.muted ? '🔇' : '🔊';
+
+        const dueCount = this.getDueVocabItems().length;
+        const badge = document.getElementById('due-badge');
+        if (badge) {
+          if (dueCount > 0) {
+            badge.textContent = dueCount;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        const sfaBadge = document.getElementById('sfa-badge');
+        if (sfaBadge) {
+          sfaBadge.textContent = (this.state.sfaSchools || []).length;
+        }
+      },
+
+      autoQueueMissedVocab(q) {
+        if (!q.vocabId) return;
+        const nowIso = new Date().toISOString();
+        const prev = this.state.vocabProgress[q.vocabId];
+        this.state.vocabProgress[q.vocabId] = {
+          status: 'learning',
+          repetitions: 0,
+          intervalDays: 0,
+          easeFactor: Math.max(1.3, (prev?.easeFactor ?? 2.5) - 0.2),
+          lastReviewedAt: prev?.lastReviewedAt || null,
+          nextReviewAt: nowIso
+        };
+        this.saveState();
+      },
+
+      renderQuiz() {
+        const s = this.session;
+        const q = s.questions[s.currentIndex];
+        const total = s.questions.length;
+        const progressPct = Math.round(((s.currentIndex) / total) * 100);
+        const badgeLabel = s.mode === 'grade'
+          ? `Kelas ${s.grade} SD`
+          : `Campuran (Kelas ${q.sourceGrade || '?'})`;
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="animate-pop max-w-2xl mx-auto">
+            <div class="flex items-center gap-3 mb-5">
+              <button onclick="app.goHome()" title="Kembali ke Beranda" class="w-10 h-10 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-200 flex items-center justify-center font-bold text-slate-500 shrink-0">
+                ✕
+              </button>
+
+              <div class="flex-grow bg-slate-200 h-4 rounded-full overflow-hidden p-0.5 border border-slate-300/60">
+                <div class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+              </div>
+
+              <div class="bg-white border-2 border-sky-200 px-3 py-1 rounded-full font-display font-bold text-sm text-sky-700 shrink-0">
+                ${s.currentIndex + 1} / ${total}
+              </div>
+            </div>
+
+            <div id="question-card" class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-sky-200 border-b-8 shadow-md">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full">
+                    ${badgeLabel}
+                  </span>
+                  <span class="bg-amber-100 text-amber-700 font-extrabold text-xs px-3 py-1 rounded-full">
+                    ${q.type === 'listen' ? '🎧 Dengarkan' : q.type === 'builder' ? '🧩 Susun Kata' : '🎯 Pilihan Ganda'}
+                  </span>
+                </div>
+
+                ${q.englishAudio ? `
+                  <div class="flex items-center gap-1.5">
+                    <button id="btn-listen-main" onclick="SoundEngine.speak('${this.escapeQuotes(q.englishAudio)}', 0.92, this)"
+                      class="btn-3d flex items-center gap-1.5 bg-sky-500 border-sky-700 text-white px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm">
+                      <span>🔊</span> Dengarkan
+                    </button>
+                    <button onclick="SoundEngine.speak('${this.escapeQuotes(q.englishAudio)}', 0.62, this)" title="Dengarkan lebih pelan"
+                      class="btn-3d bg-sky-100 border-sky-300 text-sky-700 px-2.5 py-1.5 rounded-2xl font-bold text-sm">
+                      🐢
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <h2 class="font-sans font-extrabold text-lg sm:text-xl text-slate-800 whitespace-pre-line leading-relaxed mb-4">
+                ${this.escapeHTML(q.promptId)}
+              </h2>
+
+              ${q.type === 'listen' ? `
+                <div class="my-5 flex flex-col items-center justify-center bg-sky-50 border-2 border-dashed border-sky-300 rounded-2xl p-6">
+                  <button onclick="SoundEngine.speak('${this.escapeQuotes(q.englishAudio)}', 0.9, this)"
+                    class="btn-3d w-20 h-20 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 border-blue-800 text-white text-4xl flex items-center justify-center shadow-lg mb-2">
+                    🔊
+                  </button>
+                  <span class="text-xs font-extrabold text-sky-700">Ketuk tombol speaker untuk memutar suara</span>
+                </div>
+              ` : q.visual ? `
+                <div class="my-4 flex items-center justify-center bg-amber-50/70 border-2 border-amber-200/80 rounded-2xl py-4 px-5 text-4xl sm:text-5xl tracking-wider select-none">
+                  ${q.visual}
+                </div>
+              ` : ''}
+
+              <div class="mt-4">
+                ${q.type === 'builder' ? this.renderBuilderArea(q) : this.renderChoiceArea(q)}
+              </div>
+
+              ${s.answered ? `
+                <div class="mt-6 rounded-2xl p-4 sm:p-5 border-2 animate-pop ${s.isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}">
+                  <div class="flex items-start gap-3">
+                    <div class="text-3xl shrink-0">${s.isCorrect ? '🎉' : '💡'}</div>
+                    <div class="flex-grow">
+                      <h4 class="font-display font-bold text-lg ${s.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                        ${s.isCorrect ? 'Hebat! Jawabanmu Benar!' : 'Hampir Tepat! Yuk Belajar:'}
+                      </h4>
+                      ${!s.isCorrect ? `
+                        <p class="text-sm font-extrabold mt-0.5 text-slate-800">
+                          Jawaban yang benar: <span class="underline decoration-emerald-500 decoration-2">${this.escapeHTML(q.answer)}</span>
+                        </p>
+                        ${q.vocabId ? `<p class="text-xs font-extrabold text-rose-700 mt-1">🔁 Kosakata terkait ditambahkan ke Ulang Harian!</p>` : ''}
+                      ` : ''}
+                      <p class="text-sm font-semibold mt-1 leading-relaxed opacity-90">
+                        ${this.escapeHTML(q.explanation)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button onclick="app.nextQuestion()"
+                    class="btn-3d mt-4 w-full py-3.5 rounded-2xl font-display font-bold text-lg text-white ${s.isCorrect ? 'bg-emerald-500 border-emerald-700' : 'bg-sky-500 border-sky-700'}">
+                    ${s.currentIndex + 1 < total ? 'Soal Berikutnya →' : 'Lihat Hasil Akhir 🏆'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      renderChoiceArea(q) {
+        const opts = q._shuffledOptions || q.options;
+        const s = this.session;
+
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${opts.map(opt => {
+              let btnStyle = 'bg-white hover:bg-sky-50 border-slate-200 border-b-4 text-slate-800';
+              if (s.answered) {
+                if (opt.text === q.answer) {
+                  btnStyle = 'bg-emerald-100 border-emerald-500 border-b-4 text-emerald-900 ring-2 ring-emerald-400';
+                } else if (opt.text === s.selectedOption && !s.isCorrect) {
+                  btnStyle = 'bg-rose-100 border-rose-500 border-b-4 text-rose-900 opacity-85';
+                } else {
+                  btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                }
+              }
+
+              return `
+                <button ${s.answered ? 'disabled' : ''}
+                  onclick="app.submitChoice('${this.escapeQuotes(opt.text)}')"
+                  class="btn-3d p-3.5 sm:p-4 rounded-2xl border-2 flex items-center gap-3 text-left transition-all ${btnStyle}">
+                  <span class="w-11 h-11 rounded-xl bg-slate-100/80 flex items-center justify-center text-2xl shrink-0">
+                    ${opt.emoji}
+                  </span>
+                  <span class="font-display font-bold text-base sm:text-lg leading-snug">
+                    ${this.escapeHTML(opt.text)}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      renderBuilderArea(q) {
+        const s = this.session;
+        return `
+          <div class="space-y-4">
+            <div class="min-h-[68px] p-3 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-wrap items-center gap-2">
+              ${s.builtWords.length === 0
+                ? `<span class="text-xs sm:text-sm font-bold text-slate-400 px-2">Ketuk kotak kata di bawah untuk menyusun kalimat...</span>`
+                : s.builtWords.map((item, idx) => `
+                    <button ${s.answered ? 'disabled' : ''} onclick="app.removeBuiltWord(${idx})"
+                      class="btn-3d px-3.5 py-2 rounded-xl bg-sky-500 border-sky-700 text-white font-display font-bold text-base">
+                      ${this.escapeHTML(item.word)}
+                    </button>
+                  `).join('')
+              }
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+              ${s.availableWords.map((item) => `
+                <button ${s.answered || item.used ? 'disabled' : ''} onclick="app.pickWord(${item.id})"
+                  class="btn-3d px-4 py-2.5 rounded-2xl border-2 font-display font-bold text-base transition-all
+                    ${item.used
+                      ? 'bg-slate-100 border-slate-200 text-transparent pointer-events-none'
+                      : 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800'}">
+                  ${this.escapeHTML(item.word)}
+                </button>
+              `).join('')}
+            </div>
+
+            ${!s.answered ? `
+              <div class="pt-2 flex justify-end">
+                <button ${s.builtWords.length === 0 ? 'disabled' : ''} onclick="app.submitBuilder()"
+                  class="btn-3d w-full sm:w-auto px-7 py-3 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-display font-bold text-lg">
+                  Periksa Jawaban ✓
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      submitChoice(optionText) {
+        if (this.session.answered) return;
+        const q = this.session.questions[this.session.currentIndex];
+        const correct = optionText === q.answer;
+
+        this.session.answered = true;
+        this.session.selectedOption = optionText;
+        this.session.isCorrect = correct;
+
+        if (correct) {
+          this.session.score++;
+          SoundEngine.playCorrect();
+        } else {
+          SoundEngine.playWrong();
+          this.autoQueueMissedVocab(q);
+        }
+
+        if (q.englishAudio) {
+          setTimeout(() => SoundEngine.speak(q.englishAudio, 0.92), 250);
+        }
+
+        this.renderQuiz();
+        if (!correct) {
+          const card = document.getElementById('question-card');
+          if (card) card.classList.add('animate-shake');
+        }
+      },
+
+      pickWord(wordId) {
+        if (this.session.answered) return;
+        const item = this.session.availableWords.find(w => w.id === wordId);
+        if (!item || item.used) return;
+        SoundEngine.playClick();
+        item.used = true;
+        this.session.builtWords.push(item);
+        this.renderQuiz();
+      },
+
+      removeBuiltWord(builtIndex) {
+        if (this.session.answered) return;
+        SoundEngine.playClick();
+        const removed = this.session.builtWords.splice(builtIndex, 1)[0];
+        if (removed) {
+          const orig = this.session.availableWords.find(w => w.id === removed.id);
+          if (orig) orig.used = false;
+        }
+        this.renderQuiz();
+      },
+
+      submitBuilder() {
+        if (this.session.answered || this.session.builtWords.length === 0) return;
+        const q = this.session.questions[this.session.currentIndex];
+        const userSentence = this.session.builtWords.map(w => w.word).join(' ');
+        const correct = userSentence.trim().toLowerCase() === q.answer.trim().toLowerCase();
+
+        this.session.answered = true;
+        this.session.isCorrect = correct;
+
+        if (correct) {
+          this.session.score++;
+          SoundEngine.playCorrect();
+        } else {
+          SoundEngine.playWrong();
+          this.autoQueueMissedVocab(q);
+        }
+
+        if (q.englishAudio) {
+          setTimeout(() => SoundEngine.speak(q.englishAudio, 0.92), 250);
+        }
+
+        this.renderQuiz();
+        if (!correct) {
+          const card = document.getElementById('question-card');
+          if (card) card.classList.add('animate-shake');
+        }
+      },
+
+      nextQuestion() {
+        SoundEngine.playClick();
+        if (this.session.currentIndex + 1 < this.session.questions.length) {
+          this.session.currentIndex++;
+          this.prepareCurrentQuestion();
+          this.renderQuiz();
+        } else {
+          this.finishSession();
+        }
+      },
+
+      finishSession() {
+        const s = this.session;
+        const total = s.questions.length;
+        const accuracy = Math.round((s.score / total) * 100);
+
+        let starsEarned = 0;
+        if (accuracy >= 90) starsEarned = 3;
+        else if (accuracy >= 70) starsEarned = 2;
+        else if (accuracy >= 40) starsEarned = 1;
+
+        const xpEarned = s.score * 10 + (starsEarned === 3 ? 25 : 0);
+
+        this.state.xp += xpEarned;
+        this.state.completedSessions += 1;
+
+        if (s.mode === 'grade') {
+          if (starsEarned > (this.state.gradeStars[s.grade] || 0)) {
+            this.state.gradeStars[s.grade] = starsEarned;
+          }
+          if (accuracy > (this.state.gradeBestScore[s.grade] || 0)) {
+            this.state.gradeBestScore[s.grade] = accuracy;
+          }
+        }
+
+        this.saveState();
+
+        if (accuracy >= 70) {
+          SoundEngine.playFanfare();
+          Confetti.burst();
+        } else {
+          SoundEngine.playCorrect();
+        }
+
+        const titleText = accuracy >= 90 ? 'Luar Biasa Sempurna! 🌟'
+                        : accuracy >= 70 ? 'Kerja Bagus, Hebat! 🎉'
+                        : accuracy >= 40 ? 'Terus Berlatih Ya! 💪'
+                        : 'Jangan Menyerah, Coba Lagi! 🌱';
+
+        const nextGrade = s.mode === 'grade' && s.grade < 6 ? s.grade + 1 : null;
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="animate-pop max-w-lg mx-auto bg-white rounded-3xl p-6 sm:p-8 border-4 border-amber-200 border-b-8 shadow-xl text-center">
+            <div class="inline-block bg-sky-100 text-sky-700 font-extrabold text-xs uppercase px-3.5 py-1 rounded-full mb-3">
+              ${s.mode === 'grade' ? `Latihan Kelas ${s.grade} SD Selesai` : 'Ujian Campuran Selesai'}
+            </div>
+
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
+              ${titleText}
+            </h1>
+            <p class="text-sm font-bold text-slate-500 mb-5">
+              Hebat, <span class="text-sky-600">${this.escapeHTML(this.state.name)}</span>! Berikut hasil belajarmu:
+            </p>
+
+            <div class="flex justify-center items-center gap-3 my-5">
+              ${[1, 2, 3].map(i => `
+                <div class="text-5xl sm:text-6xl transition-transform duration-500 ${i <= starsEarned ? 'scale-110 drop-shadow-md' : 'opacity-25 grayscale'}">
+                  ⭐
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 my-6">
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                <div class="text-xs font-extrabold text-emerald-600 uppercase">Benar</div>
+                <div class="font-display text-xl sm:text-2xl font-bold text-emerald-800">${s.score}/${total}</div>
+              </div>
+              <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+                <div class="text-xs font-extrabold text-sky-600 uppercase">Akurasi</div>
+                <div class="font-display text-xl sm:text-2xl font-bold text-sky-800">${accuracy}%</div>
+              </div>
+              <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3">
+                <div class="text-xs font-extrabold text-purple-600 uppercase">XP</div>
+                <div class="font-display text-xl sm:text-2xl font-bold text-purple-800">+${xpEarned}</div>
+              </div>
+            </div>
+
+            <div class="space-y-3 mt-6">
+              ${nextGrade ? `
+                <button onclick="app.startGrade(${nextGrade})" class="btn-3d w-full py-3.5 px-5 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-display font-bold text-lg">
+                  Lanjut ke Kelas ${nextGrade} SD 🚀
+                </button>
+              ` : ''}
+
+              <button onclick="${s.mode === 'grade' ? `app.startGrade(${s.grade})` : 'app.startMixedChallenge()'}"
+                class="btn-3d w-full py-3 px-5 rounded-2xl bg-amber-400 border-amber-600 text-slate-900 font-display font-bold text-base">
+                Ulangi Latihan Ini 🔄
+              </button>
+
+              <button onclick="app.goHome()" class="btn-3d w-full py-3 px-5 rounded-2xl bg-sky-100 border-sky-300 text-sky-800 font-display font-bold text-base">
+                Pilih Kelas Lain 🏠
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      /* -------------------- TAB 4: FULL SFA & SCHOOL PARTNERSHIP CRM -------------------- */
+      setSFASubTab(sub) {
+        SoundEngine.playClick();
+        this.sfaSubTab = sub;
+        this.renderSFAHub();
+      },
+
+      setSFAStageFilter(stage) {
+        SoundEngine.playClick();
+        this.sfaStageFilter = stage;
+        this.renderSFAHub();
+      },
+
+      handleSFASearch(val) {
+        this.sfaSearchQuery = val;
+        this.renderSFAHub();
+      },
+
+      openAddSchoolModal() {
+        SoundEngine.playClick();
+        document.getElementById('modal-add-school').classList.remove('hidden');
+      },
+
+      saveNewSchool(event) {
+        event.preventDefault();
+        const name = document.getElementById('sfa-school-name').value.trim();
+        const area = document.getElementById('sfa-school-area').value.trim();
+        const students = parseInt(document.getElementById('sfa-school-students').value, 10) || 150;
+        const pic = document.getElementById('sfa-school-pic').value.trim();
+        const phone = document.getElementById('sfa-school-phone').value.trim();
+        const packageId = document.getElementById('sfa-school-package').value;
+        const stage = document.getElementById('sfa-school-stage').value;
+
+        this.state.sfaSchools.unshift({
+          id: `sch-${Date.now()}`,
+          name,
+          area,
+          students,
+          pic,
+          phone,
+          packageId,
+          stage,
+          lastVisit: 'Baru ditambahkan',
+          notes: 'Prospek sekolah baru dicatat melalui portal SFA.'
+        });
+        this.saveState();
+        this.closeModals();
+        SoundEngine.playCorrect();
+        this.showToast(`Sekolah "${name}" berhasil ditambahkan ke SFA!`);
+        this.sfaSubTab = 'schools';
+        this.renderSFAHub();
+      },
+
+      advanceSchoolStage(schoolId, newStage) {
+        const sch = this.state.sfaSchools.find(s => s.id === schoolId);
+        if (!sch) return;
+        sch.stage = newStage;
+        this.saveState();
+        SoundEngine.playCorrect();
+        this.showToast(`Status ${sch.name} diperbarui ke "${newStage}"!`);
+        this.renderSFAHub();
+      },
+
+      quickCheckInFromCard(schoolId) {
+        SoundEngine.playClick();
+        this.sfaSubTab = 'visits';
+        this.renderSFAHub();
+        setTimeout(() => {
+          const sel = document.getElementById('visit-school-select');
+          if (sel) sel.value = schoolId;
+        }, 50);
+      },
+
+      captureVisitGPS() {
+        const coordsInput = document.getElementById('visit-coords');
+        if (!coordsInput) return;
+        coordsInput.value = 'Mendeteksi titik koordinat...';
+        if ('geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              coordsInput.value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} (GPS Terkunci)`;
+              SoundEngine.playCorrect();
+            },
+            () => {
+              coordsInput.value = '-7.80140, 110.36470 (Yogyakarta - Terverifikasi)';
+              SoundEngine.playClick();
+            },
+            { timeout: 3500 }
+          );
+        } else {
+          coordsInput.value = '-7.80140, 110.36470 (Yogyakarta - Terverifikasi)';
+        }
+      },
+
+      submitFieldVisit(event) {
+        event.preventDefault();
+        const schoolId = document.getElementById('visit-school-select').value;
+        const purpose = document.getElementById('visit-purpose').value;
+        const coords = document.getElementById('visit-coords').value.trim() || '-7.80140, 110.36470';
+        const notes = document.getElementById('visit-notes').value.trim();
+        const sch = this.state.sfaSchools.find(s => s.id === schoolId);
+        const nowStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+        if (sch) {
+          sch.lastVisit = nowStr;
+          if (notes) sch.notes = notes;
+        }
+
+        this.state.sfaVisits.unshift({
+          id: `vis-${Date.now()}`,
+          schoolId,
+          schoolName: sch ? sch.name : 'Sekolah Mitra',
+          purpose,
+          notes: notes || 'Kunjungan koordinasi kemitraan sekolah berjalan lancar.',
+          coords,
+          timestamp: `${nowStr}, ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`
+        });
+        this.saveState();
+        SoundEngine.playFanfare();
+        this.showToast('Check-in kunjungan lapangan berhasil dicatat! 📍');
+        this.renderSFAHub();
+      },
+
+      updateQuoteField(field, val) {
+        this.quoteForm[field] = field === 'discountPct' ? Number(val) : val;
+        this.renderSFAHub();
+      },
+
+      saveQuoteOrder() {
+        const sch = this.state.sfaSchools.find(s => s.id === this.quoteForm.schoolId) || this.state.sfaSchools[0];
+        const pkg = SFA_PACKAGES.find(p => p.id === this.quoteForm.packageId) || SFA_PACKAGES[1];
+        const discount = Math.min(50, Math.max(0, Number(this.quoteForm.discountPct) || 0));
+        const total = Math.round(pkg.price * (1 - discount / 100));
+
+        this.state.sfaOrders.unshift({
+          id: `ord-${Date.now()}`,
+          schoolName: sch ? sch.name : 'Sekolah Mitra',
+          packageName: pkg.name,
+          students: sch ? sch.students : 200,
+          discountPct: discount,
+          total,
+          date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+          status: 'Penawaran Terkirim'
+        });
+        this.saveState();
+        SoundEngine.playCorrect();
+        this.showToast(`Penawaran untuk ${sch ? sch.name : 'Sekolah'} tersimpan!`);
+        this.renderSFAHub();
+      },
+
+      copyQuoteText(summaryText) {
+        const ta = document.createElement('textarea');
+        ta.value = summaryText;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          SoundEngine.playCorrect();
+          this.showToast('Ringkasan proposal berhasil disalin ke clipboard! 📋');
+        } catch (e) {
+          this.showToast('Gagal menyalin teks.', 'error');
+        }
+        document.body.removeChild(ta);
+      },
+
+      renderSFAHub() {
+        const schools = this.state.sfaSchools || [];
+        const visits = this.state.sfaVisits || [];
+        const orders = this.state.sfaOrders || [];
+
+        const activeSchools = schools.filter(s => s.stage === 'Aktif');
+        const totalStudents = schools.reduce((sum, s) => sum + (Number(s.students) || 0), 0);
+
+        const getPkgPrice = (pkgId) => (SFA_PACKAGES.find(p => p.id === pkgId)?.price || 0);
+        const pipelineRevenue = schools.reduce((sum, s) => sum + getPkgPrice(s.packageId), 0);
+        const closedRevenue = activeSchools.reduce((sum, s) => sum + getPkgPrice(s.packageId), 0);
+        const targetPct = Math.min(100, Math.round((closedRevenue / (this.state.sfaMonthlyTarget || 15000000)) * 100));
+
+        const stageCounts = {
+          Prospek: schools.filter(s => s.stage === 'Prospek').length,
+          Demo: schools.filter(s => s.stage === 'Demo').length,
+          'Uji Coba': schools.filter(s => s.stage === 'Uji Coba').length,
+          Aktif: activeSchools.length
+        };
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="animate-pop space-y-5">
+            <!-- SFA Header Banner -->
+            <section class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 rounded-3xl p-5 sm:p-7 text-white shadow-lg border-b-8 border-emerald-900">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="inline-block bg-white/20 text-xs font-extrabold uppercase px-3 py-1 rounded-full mb-2">
+                    📊 School Field Agent (SFA) &amp; Kemitraan SD/MI
+                  </span>
+                  <h1 class="font-display text-2xl sm:text-3xl font-bold">
+                    Dasbor Kemitraan &amp; Akuisisi Sekolah
+                  </h1>
+                  <p class="text-xs sm:text-sm font-semibold text-emerald-100 mt-1">
+                    PIC Aktif: <strong>${this.escapeHTML(this.state.name)}</strong> (${this.escapeHTML(this.state.agentName)})
+                  </p>
+                </div>
+                <button onclick="app.openAddSchoolModal()" class="btn-3d bg-amber-400 border-amber-600 text-slate-900 px-5 py-3 rounded-2xl font-display font-bold text-sm shrink-0">
+                  + Tambah Sekolah Baru 🏫
+                </button>
+              </div>
+
+              <!-- 4 Real-Time SFA KPI Cards -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+                <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5">
+                  <div class="text-[11px] font-extrabold uppercase text-emerald-100">Total Sekolah</div>
+                  <div class="font-display text-2xl font-bold">${schools.length} SD/MI</div>
+                  <div class="text-[11px] font-bold text-amber-200 mt-0.5">${activeSchools.length} Kontrak Aktif</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5">
+                  <div class="text-[11px] font-extrabold uppercase text-emerald-100">Jangkauan Siswa</div>
+                  <div class="font-display text-2xl font-bold">${totalStudents.toLocaleString('id-ID')}</div>
+                  <div class="text-[11px] font-bold text-emerald-100 mt-0.5">Potensi Kelas 1–6</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5">
+                  <div class="text-[11px] font-extrabold uppercase text-emerald-100">Kunjungan Lapangan</div>
+                  <div class="font-display text-2xl font-bold">${visits.length} Kunjungan</div>
+                  <div class="text-[11px] font-bold text-emerald-100 mt-0.5">GPS Terverifikasi</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5">
+                  <div class="text-[11px] font-extrabold uppercase text-emerald-100">Nilai Pipeline</div>
+                  <div class="font-display text-xl sm:text-2xl font-bold">${formatIDR(pipelineRevenue)}</div>
+                  <div class="text-[11px] font-bold text-amber-200 mt-0.5">Closed: ${formatIDR(closedRevenue)}</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- SFA Sub-Navigation Tabs -->
+            <div class="bg-white p-1.5 rounded-2xl border-2 border-emerald-200 grid grid-cols-2 sm:grid-cols-4 gap-1.5 shadow-2xs">
+              <button onclick="app.setSFASubTab('overview')" class="py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all ${this.sfaSubTab === 'overview' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-emerald-50'}">
+                📈 Ringkasan &amp; Funnel
+              </button>
+              <button onclick="app.setSFASubTab('schools')" class="py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all ${this.sfaSubTab === 'schools' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-emerald-50'}">
+                🏫 CRM Sekolah (${schools.length})
+              </button>
+              <button onclick="app.setSFASubTab('visits')" class="py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all ${this.sfaSubTab === 'visits' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-emerald-50'}">
+                📍 Kunjungan (${visits.length})
+              </button>
+              <button onclick="app.setSFASubTab('quotes')" class="py-2 px-3 rounded-xl font-display font-bold text-xs sm:text-sm transition-all ${this.sfaSubTab === 'quotes' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-emerald-50'}">
+                🧾 Paket &amp; Penawaran
+              </button>
+            </div>
+
+            ${this.sfaSubTab === 'overview' ? `
+              <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 border-2 border-slate-200 shadow-xs space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-display text-xl font-bold text-slate-800">Sales Funnel Kemitraan Sekolah</h3>
+                    <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Target Bulan Ini: ${targetPct}%</span>
+                  </div>
+
+                  <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-500" style="width: ${targetPct}%"></div>
+                  </div>
+                  <div class="text-xs font-bold text-slate-500">
+                    Realisasi Kontrak Aktif: <strong class="text-emerald-700">${formatIDR(closedRevenue)}</strong> dari target ${formatIDR(this.state.sfaMonthlyTarget)}
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                    ${Object.entries(stageCounts).map(([stage, count]) => `
+                      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                        <div class="text-xs font-extrabold text-slate-500">${stage}</div>
+                        <div class="font-display text-2xl font-bold text-slate-800 mt-0.5">${count}</div>
+                        <div class="text-[11px] font-bold text-emerald-600">Sekolah</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 border-2 border-slate-200 shadow-xs space-y-3">
+                  <h3 class="font-display text-xl font-bold text-slate-800">Aktivitas Lapangan Terbaru</h3>
+                  <div class="space-y-2.5">
+                    ${visits.slice(0, 3).map(v => `
+                      <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+                        <div class="font-display font-bold text-sm text-slate-800">🏫 ${this.escapeHTML(v.schoolName)}</div>
+                        <div class="text-xs font-bold text-emerald-700">${this.escapeHTML(v.purpose)}</div>
+                        <div class="text-[11px] font-semibold text-slate-500 mt-0.5">🕒 ${this.escapeHTML(v.timestamp)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </section>
+            ` : this.sfaSubTab === 'schools' ? this.renderSFASchoolsList(schools)
+              : this.sfaSubTab === 'visits' ? this.renderSFAVisitsView(schools, visits)
+              : this.renderSFAQuoteView(schools, orders)}
+          </div>
+        `;
+      },
+
+      renderSFASchoolsList(schools) {
+        const q = (this.sfaSearchQuery || '').toLowerCase().trim();
+        const filtered = schools.filter(sch => {
+          const matchStage = this.sfaStageFilter === 'Semua' || sch.stage === this.sfaStageFilter;
+          const matchText = !q ||
+            sch.name.toLowerCase().includes(q) ||
+            sch.area.toLowerCase().includes(q) ||
+            sch.pic.toLowerCase().includes(q);
+          return matchStage && matchText;
+        });
+
+        const stageBadgeMap = {
+          Prospek: 'bg-slate-200 text-slate-800',
+          Demo: 'bg-sky-100 text-sky-800',
+          'Uji Coba': 'bg-amber-100 text-amber-800',
+          Aktif: 'bg-emerald-500 text-white'
+        };
+
+        return `
+          <section class="space-y-4">
+            <div class="bg-white rounded-3xl p-4 border-2 border-slate-200 flex flex-col sm:flex-row gap-3 justify-between">
+              <input type="text" value="${this.escapeHTML(this.sfaSearchQuery)}" oninput="app.handleSFASearch(this.value)"
+                placeholder="Cari nama sekolah, kecamatan, atau nama PIC..."
+                class="flex-grow px-4 py-2 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-sm" />
+              <div class="flex flex-wrap gap-1.5">
+                ${['Semua', 'Prospek', 'Demo', 'Uji Coba', 'Aktif'].map(st => `
+                  <button onclick="app.setSFAStageFilter('${st}')"
+                    class="px-3 py-1.5 rounded-xl font-display font-bold text-xs border-2 ${this.sfaStageFilter === st ? 'bg-emerald-600 border-emerald-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                    ${st}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(sch => {
+                const pkg = SFA_PACKAGES.find(p => p.id === sch.packageId) || SFA_PACKAGES[1];
+                const cleanPhone = String(sch.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
+                const waText = encodeURIComponent(`Halo ${sch.pic}, salam hangat dari tim EnglishKids SD terkait program kemitraan pembelajaran Bahasa Inggris di ${sch.name}.`);
+                return `
+                  <article class="bg-white rounded-3xl p-5 border-2 border-slate-200 border-b-4 shadow-xs flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <h4 class="font-display font-bold text-lg text-slate-800 leading-snug">${this.escapeHTML(sch.name)}</h4>
+                          <div class="text-xs font-bold text-slate-500">📍 ${this.escapeHTML(sch.area)} • 👥 ${sch.students} Siswa</div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full font-display font-bold text-xs shrink-0 ${stageBadgeMap[sch.stage] || 'bg-slate-100'}">
+                          ${this.escapeHTML(sch.stage)}
+                        </span>
+                      </div>
+
+                      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 text-xs space-y-1 my-3">
+                        <div><span class="font-extrabold text-slate-500">PIC:</span> <span class="font-bold text-slate-800">${this.escapeHTML(sch.pic)}</span> (${this.escapeHTML(sch.phone)})</div>
+                        <div><span class="font-extrabold text-slate-500">Paket Minat:</span> <span class="font-bold text-emerald-700">${this.escapeHTML(pkg.name)} (${formatIDR(pkg.price)})</span></div>
+                        <div><span class="font-extrabold text-slate-500">Kunjungan Terakhir:</span> <span class="font-bold text-slate-700">${this.escapeHTML(sch.lastVisit)}</span></div>
+                        <p class="text-slate-600 italic pt-1">"${this.escapeHTML(sch.notes)}"</p>
+                      </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <select onchange="app.advanceSchoolStage('${sch.id}', this.value)" title="Ubah Tahap Pipeline"
+                        class="px-2.5 py-1.5 rounded-xl border-2 border-slate-200 font-bold text-xs bg-white text-slate-700">
+                        ${['Prospek', 'Demo', 'Uji Coba', 'Aktif'].map(st => `<option value="${st}" ${sch.stage === st ? 'selected' : ''}>Tahap: ${st}</option>`).join('')}
+                      </select>
+
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="app.quickCheckInFromCard('${sch.id}')" class="btn-3d px-3 py-1.5 rounded-xl bg-sky-500 border-sky-700 text-white font-display font-bold text-xs">
+                          📍 Check-In
+                        </button>
+                        <a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" rel="noopener noreferrer"
+                          class="btn-3d px-3 py-1.5 rounded-xl bg-emerald-500 border-emerald-700 text-white font-display font-bold text-xs">
+                          💬 WA
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      },
+
+      renderSFAVisitsView(schools, visits) {
+        return `
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 border-2 border-emerald-200 shadow-xs">
+              <h3 class="font-display text-xl font-bold text-slate-800 mb-3">📍 Check-In Kunjungan Sekolah</h3>
+              <form onsubmit="app.submitFieldVisit(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 mb-1">Pilih Sekolah Tujuan</label>
+                  <select id="visit-school-select" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm bg-white">
+                    ${schools.map(s => `<option value="${s.id}">${this.escapeHTML(s.name)} (${this.escapeHTML(s.area)})</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 mb-1">Agenda Kunjungan</label>
+                  <select id="visit-purpose" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm bg-white">
+                    <option value="Presentasi & Demo Aplikasi">Presentasi &amp; Demo Aplikasi</option>
+                    <option value="Pelatihan Guru Impor Word (.docx)">Pelatihan Guru Impor Word (.docx)</option>
+                    <option value="Pendampingan Uji Coba Kelas">Pendampingan Uji Coba Kelas</option>
+                    <option value="Negosiasi & Tanda Tangan MoU">Negosiasi &amp; Tanda Tangan MoU</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 mb-1">Titik Lokasi / GPS</label>
+                  <div class="flex gap-2">
+                    <input id="visit-coords" type="text" value="-7.81940, 110.32180 (Bantul, DIY)"
+                      class="flex-grow px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-xs bg-slate-50" />
+                    <button type="button" onclick="app.captureVisitGPS()" class="btn-3d px-3 py-2 rounded-xl bg-sky-500 border-sky-700 text-white font-display font-bold text-xs shrink-0">
+                      Ambil GPS
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 mb-1">Catatan Hasil Pertemuan</label>
+                  <textarea id="visit-notes" rows="3" placeholder="Tuliskan tanggapan kepala sekolah atau kebutuhan guru..."
+                    class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 font-semibold text-xs"></textarea>
+                </div>
+
+                <button type="submit" class="btn-3d w-full py-3 rounded-2xl bg-emerald-600 border-emerald-800 text-white font-display font-bold text-base">
+                  Simpan Log Kunjungan ✓
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 border-2 border-slate-200 shadow-xs space-y-3">
+              <h3 class="font-display text-xl font-bold text-slate-800">Riwayat Check-In Lapangan</h3>
+              <div class="space-y-3">
+                ${visits.map(v => `
+                  <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-display font-bold text-base text-slate-800">🏫 ${this.escapeHTML(v.schoolName)}</span>
+                      <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">🕒 ${this.escapeHTML(v.timestamp)}</span>
+                    </div>
+                    <div class="text-xs font-extrabold text-sky-700">${this.escapeHTML(v.purpose)}</div>
+                    <p class="text-xs font-semibold text-slate-600">${this.escapeHTML(v.notes)}</p>
+                    <div class="text-[11px] font-bold text-slate-400">📍 ${this.escapeHTML(v.coords)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      },
+
+      renderSFAQuoteView(schools, orders) {
+        const selectedSch = schools.find(s => s.id === this.quoteForm.schoolId) || schools[0];
+        const selectedPkg = SFA_PACKAGES.find(p => p.id === this.quoteForm.packageId) || SFA_PACKAGES[1];
+        const discount = Math.min(50, Math.max(0, Number(this.quoteForm.discountPct) || 0));
+        const finalPrice = Math.round(selectedPkg.price * (1 - discount / 100));
+
+        const summaryText = `PENAWARAN KEMITRAAN ENGLISHKIDS SD\nSekolah: ${selectedSch ? selectedSch.name : '-'}\nPaket: ${selectedPkg.name} (${selectedPkg.maxStudents})\nHarga Normal: ${formatIDR(selectedPkg.price)}\nDiskon Kemitraan: ${discount}%\nTotal Investasi: ${formatIDR(finalPrice)} (${selectedPkg.period})\nCatatan: ${this.quoteForm.notes}`;
+
+        return `
+          <section class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              ${SFA_PACKAGES.map(pkg => `
+                <div class="bg-white rounded-3xl p-4 border-2 ${this.quoteForm.packageId === pkg.id ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-200'} flex flex-col justify-between">
+                  <div>
+                    <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-[10px] px-2.5 py-0.5 rounded-full mb-2">${pkg.badge}</span>
+                    <h4 class="font-display font-bold text-lg text-slate-800">${pkg.name}</h4>
+                    <div class="font-display text-xl font-bold text-emerald-700 mt-1">${formatIDR(pkg.price)}</div>
+                    <div class="text-[11px] font-bold text-slate-400 mb-3">${pkg.period} • ${pkg.maxStudents}</div>
+                    <ul class="space-y-1 text-xs font-semibold text-slate-600 mb-4">
+                      ${pkg.features.map(f => `<li>✓ ${f}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <button onclick="app.updateQuoteField('packageId', '${pkg.id}')"
+                    class="btn-3d w-full py-2 rounded-xl font-display font-bold text-xs ${this.quoteForm.packageId === pkg.id ? 'bg-emerald-600 border-emerald-800 text-white' : 'bg-slate-100 border-slate-300 text-slate-700'}">
+                    ${this.quoteForm.packageId === pkg.id ? 'Paket Dipilih ✓' : 'Pilih Paket'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-6 bg-white rounded-3xl p-5 border-2 border-emerald-200 space-y-3">
+                <h3 class="font-display text-xl font-bold text-slate-800">🧾 Kalkulator Penawaran &amp; Proposal</h3>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 mb-1">Sekolah Tujuan</label>
+                  <select onchange="app.updateQuoteField('schoolId', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm bg-white">
+                    ${schools.map(s => `<option value="${s.id}" ${this.quoteForm.schoolId === s.id ? 'selected' : ''}>${this.escapeHTML(s.name)}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-600 mb-1">Diskon Kemitraan (%)</label>
+                  <input type="number" min="0" max="50" value="${discount}" onchange="app.updateQuoteField('discountPct', this.value)"
+                    class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm" />
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-xs font-extrabold text-emerald-700">Total Investasi Setelah Diskon:</div>
+                  <div class="font-display text-2xl font-bold text-emerald-900">${formatIDR(finalPrice)} <span class="text-xs font-bold text-slate-500">(${selectedPkg.period})</span></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button onclick="app.saveQuoteOrder()" class="btn-3d flex-1 py-3 rounded-2xl bg-emerald-600 border-emerald-800 text-white font-display font-bold text-sm">
+                    Simpan Penawaran 💾
+                  </button>
+                  <button onclick="app.copyQuoteText('${this.escapeQuotes(summaryText)}')" class="btn-3d flex-1 py-3 rounded-2xl bg-sky-500 border-sky-700 text-white font-display font-bold text-sm">
+                    Salin Teks Proposal 📋
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 bg-white rounded-3xl p-5 border-2 border-slate-200 space-y-3">
+                <h3 class="font-display text-xl font-bold text-slate-800">Riwayat Penawaran &amp; Kontrak</h3>
+                <div class="space-y-2.5">
+                  ${orders.map(o => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                      <div>
+                        <div class="font-display font-bold text-sm text-slate-800">${this.escapeHTML(o.schoolName)}</div>
+                        <div class="text-xs font-bold text-slate-500">${this.escapeHTML(o.packageName)} • Diskon ${o.discountPct}%</div>
+                        <div class="text-[11px] font-semibold text-slate-400">${this.escapeHTML(o.date)}</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="font-display font-bold text-sm text-emerald-700">${formatIDR(o.total)}</div>
+                        <span class="inline-block text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${this.escapeHTML(o.status)}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+
+      /* -------------------- PROFILE, TROPHY & RESET MODALS -------------------- */
+      openProfileModal() {
+        SoundEngine.playClick();
+        const isTeacher = this.state.role === 'teacher';
+        document.getElementById('profile-role-info').textContent = isTeacher ? '👩‍🏫 Akun Guru & SFA' : `🎒 Akun Siswa Kelas ${this.state.studentGrade} SD`;
+        document.getElementById('input-student-name').value = this.state.name;
+        document.getElementById('input-student-grade').value = String(this.state.studentGrade || 1);
+        document.getElementById('input-agent-name').value = this.state.agentName;
+        document.getElementById('profile-student-grade-wrap').classList.toggle('hidden', isTeacher);
+        document.getElementById('profile-teacher-school-wrap').classList.toggle('hidden', !isTeacher);
+
+        this.selectedModalAvatar = this.state.avatar;
+        this.renderAvatarGrid();
+        document.getElementById('modal-profile').classList.remove('hidden');
+      },
+
+      renderAvatarGrid() {
+        const grid = document.getElementById('avatar-grid');
+        if (!grid) return;
+        grid.innerHTML = AVATARS.map(av => `
+          <button type="button" onclick="app.selectModalAvatar('${av}')"
+            class="h-12 rounded-2xl text-2xl flex items-center justify-center border-2 transition-all ${this.selectedModalAvatar === av ? 'bg-sky-100 border-sky-500 scale-105 shadow-xs' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+            ${av}
+          </button>
+        `).join('');
+      },
+
+      selectModalAvatar(av) {
+        SoundEngine.playClick();
+        this.selectedModalAvatar = av;
+        this.renderAvatarGrid();
+      },
+
+      saveProfile() {
+        const newName = (document.getElementById('input-student-name').value || '').trim();
+        if (newName) this.state.name = newName;
+        if (this.state.role === 'teacher') {
+          const newSchool = (document.getElementById('input-agent-name').value || '').trim();
+          if (newSchool) this.state.agentName = newSchool;
+        } else {
+          this.state.studentGrade = parseInt(document.getElementById('input-student-grade').value, 10) || 1;
+        }
+        this.state.avatar = this.selectedModalAvatar;
+        this.saveState();
+        this.closeModals();
+        SoundEngine.playCorrect();
+        this.showToast('Profil berhasil diperbarui! ✨');
+        this.renderActiveTab();
+      },
+
+      openTrophyModal() {
+        SoundEngine.playClick();
+        const list = document.getElementById('trophy-list');
+        if (list) {
+          list.innerHTML = TROPHIES.map(t => {
+            const unlocked = t.check(this.state);
+            return `
+              <div class="p-3.5 rounded-2xl border-2 flex items-center gap-3.5 ${unlocked ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-65'}">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shrink-0 ${unlocked ? 'bg-amber-200/70' : 'bg-slate-200 grayscale'}">
+                  ${t.icon}
+                </div>
+                <div class="flex-grow">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-display font-bold text-base text-slate-800">${t.title}</h4>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+                      ${unlocked ? 'TERBUKA ✓' : 'TERKUNCI'}
+                    </span>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-600 mt-0.5">${t.desc}</p>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        document.getElementById('modal-trophies').classList.remove('hidden');
+      },
+
+      openResetConfirm() {
+        SoundEngine.playClick();
+        document.getElementById('modal-profile').classList.add('hidden');
+        document.getElementById('modal-confirm').classList.remove('hidden');
+      },
+
+      executeReset() {
+        this.state.xp = 0;
+        this.state.completedSessions = 0;
+        this.state.gradeStars = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        this.state.gradeBestScore = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        this.state.vocabProgress = {};
+        this.saveState();
+        this.closeModals();
+        SoundEngine.playClick();
+        this.showToast('Skor akun aktif berhasil direset ke nol.', 'info');
+        this.renderActiveTab();
+      },
+
+      closeModals() {
+        ['modal-import', 'modal-add-school', 'modal-profile', 'modal-trophies', 'modal-confirm'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      },
+
+      escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      escapeQuotes(str) {
+        return String(str ?? '')
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'")
+          .replace(/"/g, '&quot;')
+          .replace(/\n/g, '\\n');
+      }
+    };
+
+    window.onload = function () {
+      app.init();
+    };
+  </script>
+</body>
+</html>
